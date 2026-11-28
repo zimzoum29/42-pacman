@@ -1,7 +1,8 @@
 import pygame
 
 from ..button import Action
-from ..window import TRANSPARENT, BLACK, YELLOW, BLUE, DARK_BLUE, Key, Window
+from ...highscores import Entry
+from ..window import TRANSPARENT, BLACK, YELLOW, BLUE, DARK_BLUE, Color, Key, Window
 from ...path import ASSET_DIR
 
 BACKGROUND_PATH = ASSET_DIR / "leaderboard_bg.png"
@@ -16,15 +17,20 @@ ROW_SPACING = 0.07
 
 MAX_ROWS = 10
 
+WIN_COLOR: Color = (80, 230, 120)
+LOSE_COLOR: Color = (255, 90, 90)
+LEVEL_COL_X = 450
+RESULT_COL_X = 590
+COL_W = 140
+
 
 class LeaderboardScreen:
-    ...
 
-    def __init__(self, window: Window, scores: dict[str, int]) -> None:
+    def __init__(self, window: Window, scores: dict[str, Entry]) -> None:
         self._window = window
         self._background = window.load_image(BACKGROUND_PATH)
         self._rows = sorted(scores.items(),
-                            key=lambda row: row[1],
+                            key=lambda row: row[1].score,
                             reverse=True)[:MAX_ROWS]
         self._row_bg_image = None
 
@@ -62,34 +68,36 @@ class LeaderboardScreen:
         score_rect_w = 260
         name_margin_left = 25
 
-        # Récupère l'image pré-calculée (0 calcul de pixel pendant la boucle !)
         row_bg = self._get_row_bg_image(size)
 
         step = self._window.ratio_y(ROW_SPACING)
-        for rank, (name, score) in enumerate(self._rows, start=1):
+        for rank, (name, entry) in enumerate(self._rows, start=1):
             rect_x = (self._window.width - rect_w) // 2
             rect_y = y - rect_y_offset
 
-            # 1. Affiche l'image complète de la boîte d'un seul coup (équivalent win.put_image)
             self._window.blit(row_bg, rect_x, rect_y)
 
-            # 2. Texte du Rang (à gauche)
             rank_rect_x = rect_x + 1
             rank_rect_y = rect_y + 4
             self._window.text_centered_in_rect(
                 f"{rank}", rank_rect_x, rank_rect_y, rank_rect_w, rect_h, size, YELLOW
             )
 
-            # 3. Texte du Nom
             name_x = rank_rect_x + rank_rect_w + name_margin_left + 5
             self._window.text_at(name, name_x, y, size, YELLOW)
 
-            # 4. Texte du Score (à droite)
-            score_rect_x = rect_x + rect_w - padding - score_rect_w
-            score_rect_y = rect_y + 2
+            level = f"LV {entry.level}" if entry.level else "LV -"
             self._window.text_centered_in_rect(
-                f"{score} pts", score_rect_x, score_rect_y, score_rect_w, rect_h, size, YELLOW
+                level, rect_x + LEVEL_COL_X, rect_y + 2, COL_W, rect_h,
+                size, YELLOW
             )
+            result, color = (("WIN", WIN_COLOR) if entry.won
+                             else ("LOSE", LOSE_COLOR))
+            if entry.level:
+                self._window.text_centered_in_rect(
+                    result, rect_x + RESULT_COL_X, rect_y + 2, COL_W, rect_h,
+                    size, color
+                )
 
             y += step
 

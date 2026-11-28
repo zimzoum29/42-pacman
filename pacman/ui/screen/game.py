@@ -207,7 +207,8 @@ class GameScreen:
                     case Action.PLAY:
                         self._game.switch_pause()
                     case Action.HOME:
-                        return Action.HOME
+                        self._game.abandon()
+                        return Action.GAME_OVER
             elif key is Key.PAUSE:
                 self._game.switch_pause()
             elif key is Key.C and self._game.status is Status.PLAYING:

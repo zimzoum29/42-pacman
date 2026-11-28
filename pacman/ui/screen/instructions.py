@@ -8,12 +8,11 @@ TITLE_PATH = ASSET_DIR / "instructions_title.png"
 BUBBLE_PATHS = [ASSET_DIR / f"instructions_bubble_{i}.png" for i in range(1, 5)]
 
 TITLE_Y = 0.04
-GRID_TOP_GAP = 0.03
-BUBBLE_GAP = 40
+BUBBLE_GAP = 35
 
 
 class InstructionsScreen:
-    """Title on top, then 4 bubbles in a 2 x 2 grid. Everything is an image."""
+    
 
     def __init__(self, window: Window, config: Config) -> None:
         self._window = window
@@ -23,14 +22,13 @@ class InstructionsScreen:
         self._positions = self._layout()
 
     def _layout(self) -> list[tuple[int, int]]:
-        """Top-left pixel of each bubble, as a 2 x 2 grid."""
+        
         window = self._window
         first = next((b for b in self._bubbles if b is not None), None)
         w = first.get_width() if first else 0
         h = first.get_height() if first else 0
         title_h = self._title.get_height() if self._title else 0
-        top = (window.ratio_y(TITLE_Y) + title_h
-               + window.ratio_y(GRID_TOP_GAP))
+        top = (window.ratio_y(TITLE_Y) + title_h)
         left = (window.width - (2 * w + BUBBLE_GAP)) // 2
         return [(left + col * (w + BUBBLE_GAP), top + row * (h + BUBBLE_GAP))
                 for row in range(2) for col in range(2)]
