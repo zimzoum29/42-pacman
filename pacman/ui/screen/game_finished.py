@@ -5,7 +5,19 @@ from ...game.game import Game, Status
 from ..window import Window, Key, WHITE, BLACK
 from ..button import Action
 from ...highscores import Highscores
+from ...path import ASSET_DIR
 
+WIN_PATH = ASSET_DIR / "win.png"
+GAME_OVER_PATH = ASSET_DIR / "game_over.png"
+TITLE_GAP = 40
+SKIP_SAVE_PATH = ASSET_DIR / "skip_save.png"
+SKIP_SAVE_MARGIN = 30
+SAVE_BG_PATH = ASSET_DIR / "save_bg.png"
+NAME_BOX_X = 450
+NAME_BOX_Y = 540
+NAME_BOX_W = 900
+NAME_BOX_H = 150
+MAX_LEN = 20
 
 class EndScreen:
 
@@ -18,20 +30,18 @@ class EndScreen:
         }
         self._game = game
         self._highscores = highscores
-
-        text_bar_w = 800
-        text_bar_h = 200
-        text_bar_x = self._window.height // 2
-        text_bar_y = self._window.width // 4
-        text_bar_max_len = 12
-        text_bar_authorized_characters = "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 "
+        self._won = game.status is Status.VICTORY
+        self._title = window.load_image(WIN_PATH if self._won else GAME_OVER_PATH)
+        self._skip_save = window.load_image(SKIP_SAVE_PATH)
+        self._background = window.load_image(SAVE_BG_PATH)
         self._input_name = TextBar(window,
-                                   text_bar_w,
-                                   text_bar_h,
-                                   text_bar_x,
-                                   text_bar_y,
-                                   text_bar_max_len,
-                                   text_bar_authorized_characters)
+                                   NAME_BOX_W,
+                                   NAME_BOX_H,
+                                   NAME_BOX_X,
+                                   NAME_BOX_Y,
+                                   MAX_LEN,
+                                   "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ",
+                                   draw_frame=False)
 
     def update(self, keys: list[Key]) -> Action | None:
         for key in keys:
@@ -40,13 +50,28 @@ class EndScreen:
             if key is Key.ESCAPE:
                 return Action.HOME
             if key is Key.ENTER:
-                self._highscores.update(self._input_name.current_text, self._game.score)
+                self._highscores.update(self._input_name.current_text, self._game.score, self._game.level, self._won)
                 return Action.HOME
             self._input_name.update(key)
 
     def draw(self) -> None:
-        self._window.fill(BLACK)
+        if self._background is not None:
+            self._window.blit_centered(self._background)
+        else:
+            self._window.fill(BLACK)
+        self._draw_title()
+        self._draw_skip_save()
         self._input_name.draw()
+
+    def _draw_title(self) -> None:
+        if self._title is None:
+            return
+        y = self._input_name.y - TITLE_GAP - self._title.get_height()
+        self._window.blit_centered_x(self._title, max(y, 0))
+
+    def _draw_skip_save(self) -> None:
+        if self._skip_save is not None:
+            self._window.blit(self._skip_save, SKIP_SAVE_MARGIN, SKIP_SAVE_MARGIN)
 
     def _draw_victory(self) -> None:
         ...
@@ -70,7 +95,8 @@ class TextBar:
                  x: int,
                  y: int,
                  max_characters: int,
-                 authorized_characters: str) -> None:
+                 authorized_characters: str,
+                 draw_frame: bool = True) -> None:
         self._window = window
         self.w = w
         self.h = h
@@ -78,6 +104,7 @@ class TextBar:
         self.y = y
         self._max_characters = max_characters
         self._authorized_characters = authorized_characters
+        self._draw_frame = draw_frame
 
         self.current_text = ""
         self.text_len = 0
@@ -106,7 +133,8 @@ class TextBar:
             self.text_len += 1
 
     def draw(self) -> None:
-        self._draw_bar()
+        if self._draw_frame:
+            self._draw_bar()
         self._draw_text()
         self._draw_cursor()
 
@@ -125,5 +153,3 @@ class TextBar:
 
         if not self._cursor_printed:
             return
-
-        ...#print le curseur dans le texte

@@ -234,3 +234,7 @@ class Game:
         for ghost in self.ghosts:
             if ghost.is_active:
                 ghost.update(dt, self.map)
+
+    def abandon(self) -> None:
+        if self.status in (Status.PLAYING, Status.PAUSE):
+            self.status = Status.GAME_OVER

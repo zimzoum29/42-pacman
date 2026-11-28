@@ -1,4 +1,17 @@
 {
-    "zimzoum2": 2310,
-    "zimzoum": 2300
+    "zim": {
+        "score": 2150,
+        "level": 10,
+        "won": true
+    },
+    "zimzoum": {
+        "score": 220,
+        "level": 10,
+        "won": true
+    },
+    "qeqweq": {
+        "score": 50,
+        "level": 1,
+        "won": false
+    }
 }
