@@ -10,7 +10,7 @@ from .ui.screen.game import GameScreen
 from .ui.screen.home import HomeScreen
 from .ui.screen.instructions import InstructionsScreen
 from .ui.screen.leaderboard import LeaderboardScreen
-from .ui.screen.game_finished import EndScreen
+from .ui.screen.save import EndScreen
 from .ui.window import Window, WindowError
 
 TARGET_FPS = 60
