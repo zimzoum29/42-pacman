@@ -3,7 +3,7 @@ import time
 import pygame
 
 from ...config import Config
-from ...game.game import Game, Status
+from ...game.game import LEVEL_COUNT, Game, Status
 from ...game.maze import Direction
 from ..button import Action, Button
 from ..window import BLACK, WHITE, Color, Key, Window
@@ -64,6 +64,17 @@ PAUSE_BUTTONS: tuple[tuple[str, str, Action], ...] = (
     (ASSET_DIR / "back_to_menu.png",ASSET_DIR / "back_to_menu_active.png", Action.HOME),
     )
 
+STATS_BUBBLE_PATH = ASSET_DIR / "stats_bubble.png"
+HEART_FULL_PATH = ASSET_DIR / "heart_full.png"
+HEART_EMPTY_PATH = ASSET_DIR / "heart_empty.png"
+SCORE_POS = (180, 150)
+LIVES_POS = (180, 30)
+LEVEL_POS = (180, 290)
+HEARTS_PER_ROW = 3
+HEART_GAP = 6
+DIGIT_GAP = 2
+
+
 
 class GameScreen:
 
@@ -119,6 +130,13 @@ class GameScreen:
             Key.DIGIT_3: game.toggle_fast,
             Key.DIGIT_4: game.add_life,
             Key.DIGIT_5: game.skip_level,
+        }
+        self._stats_bubble = window.load_image(STATS_BUBBLE_PATH)
+        self._heart_full = window.load_image(HEART_FULL_PATH)
+        self._heart_empty = window.load_image(HEART_EMPTY_PATH)
+        self._digits = {
+            char: window.load_image(ASSET_DIR / f"digit_{name}.png")
+            for char, name in [(str(d), str(d)) for d in range(10)] + [("/","slash")]
         }
 
     def _load_level(self) -> None:
@@ -243,6 +261,7 @@ class GameScreen:
         self._draw_pacgums()
         self._draw_ghosts()
         self._draw_pacman()
+        self._draw_stats()
 
         if self._game.status is Status.PAUSE:
             self._window.blit(self._pause_overlay, 0, 0)
@@ -344,4 +363,44 @@ class GameScreen:
         map_h = self._map.height * self._cell
         y = self._origin_y + (map_h - bubble.get_height()) // 2
         self._window.blit(bubble, max(x, 0), y)
-    
+
+    def _draw_stats(self) -> None:
+        bubble = self._stats_bubble
+        if bubble is None:
+            return
+        map_right = self._origin_x + self._map.width * self._cell
+        x = map_right + (self._window.width - map_right - bubble.get_width()) // 2
+        map_h = self._map.height * self._cell
+        y = self._origin_y + (map_h - bubble.get_height()) // 2
+        self._window.blit(bubble, x, y)
+
+        game = self._game
+        self._draw_number(str(game.score), x + SCORE_POS[0], y + SCORE_POS[1])
+        self._draw_hearts(x + LIVES_POS[0], y + LIVES_POS[1])
+        self._draw_number(f"{game.level}/{LEVEL_COUNT}", x + LEVEL_POS[0], y + LEVEL_POS[1])
+
+    def _draw_number(self, text: str, center_x: int, top: int) -> None:
+        images = [self._digits.get(char) for char in text]
+        if any(image is None for image in images):
+            return
+        total = (sum(image.get_width() for image in images) + DIGIT_GAP * (len(images) - 1))
+        x = center_x - total // 2
+        for image in images:
+            self._window.blit(image, x, top)
+            x += image.get_width() + DIGIT_GAP
+
+
+    def _draw_hearts(self, center_x: int, top: int) -> None:
+        full, empty = self._heart_full, self._heart_empty
+        if full is None or empty is None:
+            return
+        lives = self._game.lives
+        slots = max(lives, self._game.config.lives)
+        w, h = full.get_width(), full.get_height()
+        for index in range(slots):
+            row, col = divmod(index, HEARTS_PER_ROW)
+            in_row = min(HEARTS_PER_ROW, slots - row * HEARTS_PER_ROW)
+            row_w = in_row * w + (in_row - 1) * HEART_GAP
+            hx = center_x - row_w // 2 + col * (w + HEART_GAP)
+            hy = top + row * (h + HEART_GAP)
+            self._window.blit(full if index < lives else empty, hx, hy)

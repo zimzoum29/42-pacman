@@ -1,5 +1,6 @@
 import json
 
+MAX_LIVES = 3
 
 class ConfigError(Exception):
     pass
@@ -53,10 +54,12 @@ class Config:
 
     def _set_lives(self, lives: int) -> None:
         error_msg = "lives"
-        if not isinstance(lives, int):
+        if not isinstance(lives, int) or isinstance(lives, bool):
             error_msg += " must be an int"
         elif lives < 1:
             error_msg += " must be > 0"
+        elif lives > MAX_LIVES:
+            error_msg += f" must be <= {MAX_LIVES}"
         else:
             self.lives: int = lives
             return

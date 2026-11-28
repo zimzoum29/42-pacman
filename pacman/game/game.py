@@ -1,7 +1,7 @@
 import random
 from enum import Enum, auto
 
-from ..config import Config
+from ..config import MAX_LIVES, Config
 from .entities import Ghost, Blinky, Inky, Pinky, Clyde, GhostMode, Pacman
 from .maze import Direction, Map
 
@@ -56,15 +56,16 @@ class Game:
 
 
     def toggle_immortality(self) -> None:
-            self.player_immortality = not self.player_immortality
+        self.player_immortality = not self.player_immortality
 
     def toggle_ghost_freeze(self) -> None:
-            self.ghosts_frozen = not self.ghosts_frozen
+        self.ghosts_frozen = not self.ghosts_frozen
 
     def toggle_fast(self) -> None:
-            self.fast = not self.fast
+        self.fast = not self.fast
 
     def add_life(self) -> None:
+        if self.lives < MAX_LIVES:
             self.lives += 1
 
     def skip_level(self) -> None:
@@ -83,22 +84,11 @@ class Game:
 
     def _init_entities(self) -> None:
         self.pacman = Pacman(*self.spawn, PACMAN_SPEED)
-
-        pinky = Pinky(*self.map.corners()[0], GHOST_SPEED,
-                      self._rng, self.pacman)
-        blinky = Blinky(*self.map.corners()[1], GHOST_SPEED,
-                        self._rng, self.pacman)
-        clyde = Clyde(*self.map.corners()[2], GHOST_SPEED,
-                      self._rng, self.pacman)
-        inky = Inky(*self.map.corners()[3], GHOST_SPEED,
-                    self._rng, self.pacman, blinky)
-
-        self.ghosts: list[Ghost] = [
-            pinky,
-            blinky,
-            clyde,
-            inky
-        ]
+        pinky = Pinky(*self.map.corners()[0], GHOST_SPEED, self._rng, self.pacman)
+        blinky = Blinky(*self.map.corners()[1], GHOST_SPEED, self._rng, self.pacman)
+        clyde = Clyde(*self.map.corners()[2], GHOST_SPEED, self._rng, self.pacman)
+        inky = Inky(*self.map.corners()[3], GHOST_SPEED, self._rng, self.pacman, blinky)
+        self.ghosts: list[Ghost] = [pinky, blinky, clyde, inky]
 
     def _next_level(self) -> None:
         if self.level >= LEVEL_COUNT:
