@@ -4,6 +4,16 @@
         "level": 7,
         "won": false
     },
+    "zz": {
+        "score": 2190,
+        "level": 1,
+        "won": false
+    },
+    "winwinwin": {
+        "score": 2110,
+        "level": 2,
+        "won": false
+    },
     "zimzoum": {
         "score": 220,
         "level": 10,
@@ -11,6 +21,31 @@
     },
     "qeqweq": {
         "score": 50,
+        "level": 1,
+        "won": false
+    },
+    "dds": {
+        "score": 10,
+        "level": 1,
+        "won": false
+    },
+    "dd": {
+        "score": 0,
+        "level": 1,
+        "won": false
+    },
+    "qq": {
+        "score": 0,
+        "level": 1,
+        "won": false
+    },
+    "qwdq": {
+        "score": 0,
+        "level": 1,
+        "won": false
+    },
+    "wdqd": {
+        "score": 0,
         "level": 1,
         "won": false
     }
