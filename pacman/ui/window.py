@@ -394,3 +394,14 @@ class Window:
             px1 = min(x_end, tw)
             for px in range(px0, px1):
                 target.set_at((px, py), color)
+
+    def blit_text_images(self, images: dict[str, pygame.Surface | None], text: str, center_x: int, top: int, gap: int = 2) -> None:
+        surfaces = [images.get(char) for char in text]
+        if any(surface is None for surface in surfaces):
+            return
+        total = (sum(s.get_width() for s in surfaces)
+                 + gap * (len(surfaces) - 1))
+        x = center_x - total // 2
+        for surface in surfaces:
+            self._surface.blit(surface, (x, top))
+            x += surface.get_width() + gap

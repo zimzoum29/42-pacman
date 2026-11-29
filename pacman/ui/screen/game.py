@@ -73,6 +73,7 @@ HEART_EMPTY_PATH = ASSET_DIR / "heart_empty.png"
 SCORE_POS = (180, 150)
 LIVES_POS = (180, 30)
 LEVEL_POS = (180, 290)
+TIME_POS = (180, -100)
 HEARTS_PER_ROW = 3
 HEART_GAP = 6
 DIGIT_GAP = 2
@@ -386,6 +387,9 @@ class GameScreen:
         self._draw_number(str(game.score), x + SCORE_POS[0], y + SCORE_POS[1])
         self._draw_hearts(x + LIVES_POS[0], y + LIVES_POS[1])
         self._draw_number(f"{game.level}/{LEVEL_COUNT}", x + LEVEL_POS[0], y + LEVEL_POS[1])
+        time_left = math.ceil(game.time_left)
+        if time_left > 10 or int(game.time_left * 2) % 2 == 0:
+            self._draw_number(str(time_left), x + TIME_POS[0], y + TIME_POS[1])
 
     def _draw_number(self, text: str, center_x: int, top: int) -> None:
         images = [self._digits.get(char) for char in text]
