@@ -29,6 +29,11 @@
         "level": 1,
         "won": false
     },
+    "dkkdf": {
+        "score": 1890,
+        "level": 1,
+        "won": false
+    },
     "          ": {
         "score": 280,
         "level": 1,
@@ -41,11 +46,6 @@
     },
     "qeqweq": {
         "score": 50,
-        "level": 1,
-        "won": false
-    },
-    "dds": {
-        "score": 10,
         "level": 1,
         "won": false
     }
