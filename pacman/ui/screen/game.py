@@ -210,10 +210,8 @@ class GameScreen:
         return (self._origin_x + x * self._cell,
                 self._origin_y + y * self._cell)
 
-    def update(self, keys: list[Key]) -> Action | None:
+    def update(self, keys: list[Key]) -> Action | None: 
         for key in keys:
-            if key is Key.T:
-                return Action.GAME_OVER
             if key is Key.QUIT:
                 return Action.QUIT
             if key is Key.ESCAPE:   
