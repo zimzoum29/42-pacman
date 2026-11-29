@@ -10,6 +10,7 @@ from ...path import ASSET_DIR
 WIN_PATH = ASSET_DIR / "win.png"
 GAME_OVER_PATH = ASSET_DIR / "game_over.png"
 TITLE_GAP = 40
+SCORE_GAP = 50
 SKIP_SAVE_PATH = ASSET_DIR / "skip_save.png"
 SKIP_SAVE_MARGIN = 30
 SAVE_BG_PATH = ASSET_DIR / "save_bg.png"
@@ -35,6 +36,7 @@ class EndScreen:
         self._skip_save = window.load_image(SKIP_SAVE_PATH)
         self._background = window.load_image(SAVE_BG_PATH)
         self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ", draw_frame=False)
+        self._digits = {str(d): window.load_image(ASSET_DIR / f"digit_{d}.png") for d in range(10)}
 
     def update(self, keys: list[Key]) -> Action | None:
         for key in keys:
@@ -55,6 +57,7 @@ class EndScreen:
         self._draw_title()
         self._draw_skip_save()
         self._input_name.draw()
+        self._draw_score()
 
     def _draw_title(self) -> None:
         if self._title is None:
@@ -66,18 +69,14 @@ class EndScreen:
         if self._skip_save is not None:
             self._window.blit(self._skip_save, SKIP_SAVE_MARGIN, SKIP_SAVE_MARGIN)
 
+    def _draw_score(self) -> None:
+        top = self._input_name.y + self._input_name.h + SCORE_GAP
+        self._window.blit_text_images(self._digits, str(self._game.score),
+                                      self._window.width // 2, top)
 
 class TextBar:
 
-    def __init__(self,
-                 window: Window,
-                 w: int,
-                 h: int,
-                 x: int,
-                 y: int,
-                 max_characters: int,
-                 authorized_characters: str,
-                 draw_frame: bool = True) -> None:
+    def __init__(self, window: Window, w: int, h: int, x: int, y: int, max_characters: int, authorized_characters: str, draw_frame: bool = True) -> None:
         self._window = window
         self.w = w
         self.h = h
