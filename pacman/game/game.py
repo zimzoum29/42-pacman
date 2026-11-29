@@ -20,6 +20,9 @@ FRIGHTENED_DURATION = 8.0
 GHOST_RESPAWN_DELAY = 5.0
 HIT_DISTANCE = 0.42
 
+COUNTDOWN_DURATION = 4.0
+GO_DURATION = 0.7
+
 
 class Status(Enum):
     PLAYING = auto()
@@ -81,6 +84,13 @@ class Game:
         self.pacgums_left = self.map.count_pacgums()
         self.time_left = float(self.config.level_max_time)
         self.frightened_time = 0.0
+        self.time_left = float(self.config.level_max_time)
+        self.frightened_time = 0.0
+        self._start_countdown()
+
+    def _start_countdown(self) -> None:
+        self.countdown = COUNTDOWN_DURATION
+        self.go_time = 0.0
 
     def _init_entities(self) -> None:
         self.pacman = Pacman(*self.spawn, PACMAN_SPEED)
@@ -109,8 +119,13 @@ class Game:
     def update(self, dt: float) -> None:
         if self.status is not Status.PLAYING:
             return
+        if self.countdown > 0.0:
+            self.countdown = max(0.0, self.countdown - dt)
+            if self.countdown == 0.0:
+                self.go_time = GO_DURATION
+            return
+        self.go_time = max(0.0, self.go_time - dt)
         level = self.level
-
         self._check_collisions()
         self._move_pacman(dt)
         if self.level != level or self.status is not Status.PLAYING:
