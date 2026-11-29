@@ -149,20 +149,17 @@ class Ghost(Entity, ABC):
         self._head_towards_position(maze, self.home)
 
     def _frightened(self, maze: Map) -> None:
-        if self.direction:
-            options = [d for d in Direction if maze.can_move(self.x, self.y, d)
-                       and d is not self.direction.opposite]
+        self._head_towards_position(maze, self.pacman.position, flee=True)
 
-            self.direction = self._rng.choice(options)
-
-    def _head_towards_position(self, maze: Map, position: tuple[int | float, int | float]) -> None:
+    def _head_towards_position(self, maze: Map, position: tuple[int | float, int | float], flee: bool = False) -> None:
         if self.direction:
             options = [d for d in Direction if maze.can_move(self.x, self.y, d)
                        and d is not self.direction.opposite]
 
             distances = [self._distance((self.position[0] + option.dx, self.position[1] + option.dy), position) for option in options]
 
-            self.direction = options[distances.index(min(distances))]
+            best = max(distances) if flee else min(distances)
+            self.direction = options[distances.index(best)]
 
     @staticmethod
     def _distance(a: tuple[int | float, int | float],
