@@ -95,8 +95,7 @@ class TextBar:
 
     def update(self, key: Key) -> None:
         if key is Key.BACKSPACE and self._cursor_index > 0:
-            self.current_text = (self.current_text[:self._cursor_index - 1]
-                                + self.current_text[self._cursor_index:])
+            self.current_text = (self.current_text[:self._cursor_index - 1] + self.current_text[self._cursor_index:])
             self._cursor_index -= 1
             self.text_len -= 1
         elif key is Key.LEFT and self._cursor_index > 0:
@@ -106,9 +105,7 @@ class TextBar:
         elif (len(key.char) == 1
               and key.char.upper() in self._authorized_characters
               and self.text_len < self._max_characters):
-            self.current_text = (self.current_text[:self._cursor_index]
-                                + key.char
-                                + self.current_text[self._cursor_index:])
+            self.current_text = (self.current_text[:self._cursor_index] + key.char + self.current_text[self._cursor_index:])
             self._cursor_index += 1
             self.text_len += 1
 
