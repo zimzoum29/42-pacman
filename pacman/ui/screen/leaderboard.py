@@ -14,7 +14,7 @@ TITLE = "LEADERBOARD"
 TITLE_Y = 0.10
 
 TITLE_FONT_SIZE = 100
-ROW_FONT_SIZE = 45
+ROW_FONT_SIZE = 50
 FIRST_ROW_Y = 0.20
 ROW_SPACING = 0.07
 
@@ -88,7 +88,7 @@ class LeaderboardScreen:
                 img_y = rect_y + (rect_h - rank_img.get_height()) // 2
                 self._window.blit(rank_img, img_x, img_y)
             name_x = rank_rect_x + rank_rect_w + name_margin_left + 5
-            self._window.text_at(name, name_x, y + 1, size, WHITE)
+            self._window.text_at(name.upper(), name_x, y + 1, size, WHITE)
             index = entry.level if 0 <= entry.level <= 10 else 0
             level_img = self._level_imgs[index]
             if level_img is not None:

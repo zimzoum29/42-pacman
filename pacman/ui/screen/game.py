@@ -1,5 +1,5 @@
 import time
-
+import math
 import pygame
 
 from ...config import Config
@@ -41,6 +41,9 @@ FRIGHTENED_GHOST_PATH = ASSET_DIR / "frightened_ghost.png"
 FRIGHTENED_WHITE_PATH = ASSET_DIR / "frightened_ghost_white.png"
 PAUSED_TITLE_PATH = ASSET_DIR / "game_paused.png"
 CHEAT_BUBBLE_PATH = ASSET_DIR / "cheat_bubble.png"
+READY_PATH = ASSET_DIR / "ready.png"
+GO_PATH = ASSET_DIR / "go.png"
+COUNT_PATHS = {n: ASSET_DIR / f"count_{n}.png" for n in (1, 2, 3)}
 PAUSED_TITLE_Y = 0.20
 BLINK_START = 3.0
 BLINK_PERIOD = 0.25
@@ -138,6 +141,10 @@ class GameScreen:
             char: window.load_image(ASSET_DIR / f"digit_{name}.png")
             for char, name in [(str(d), str(d)) for d in range(10)] + [("/","slash")]
         }
+        self._ready_img = window.load_image(READY_PATH)
+        self._go_img = window.load_image(GO_PATH)
+        self._count_imgs = {n: window.load_image(path)
+                            for n, path in COUNT_PATHS.items()}
 
     def _load_level(self) -> None:
         self._level = self._game.level
@@ -262,6 +269,7 @@ class GameScreen:
         self._draw_ghosts()
         self._draw_pacman()
         self._draw_stats()
+        self._draw_countdown()
 
         if self._game.status is Status.PAUSE:
             self._window.blit(self._pause_overlay, 0, 0)
@@ -404,3 +412,20 @@ class GameScreen:
             hx = center_x - row_w // 2 + col * (w + HEART_GAP)
             hy = top + row * (h + HEART_GAP)
             self._window.blit(full if index < lives else empty, hx, hy)
+
+    def _draw_countdown(self) -> None:
+        game = self._game
+        if game.countdown > 3.0:
+            image = self._ready_img
+        elif game.countdown > 0.0:
+            image = self._count_imgs[math.ceil(game.countdown)]
+        elif game.go_time > 0.0:
+            image = self._go_img
+        else:
+            return
+        if image is None:
+            return
+        if game.countdown > 0.0:
+            self._window.blit(self._pause_overlay, 0, 0)
+        cx, cy = self._cell_center(self._map.width / 2 - 0.5, self._map.height / 2 - 0.5)
+        self._blit_center(image, cx, cy)

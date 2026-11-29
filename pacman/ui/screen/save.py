@@ -66,18 +66,6 @@ class EndScreen:
         if self._skip_save is not None:
             self._window.blit(self._skip_save, SKIP_SAVE_MARGIN, SKIP_SAVE_MARGIN)
 
-    def _draw_victory(self) -> None:
-        ...
-
-    def _draw_defeat(self) -> None:
-        ...
-
-    def _draw_name_input(self) -> None:
-        ...
-
-    def _draw_stats(self) -> None:
-        ...
-
 
 class TextBar:
 
