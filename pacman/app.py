@@ -1,7 +1,7 @@
 import sys
 import time
 from typing import Optional
-
+from pathlib import Path
 from .config import Config, ConfigError, load_config
 from .highscores import Highscores
 from .path import HIGHSCORES_DIR
@@ -65,7 +65,8 @@ class App:
 
 def load_files(config_path: str) -> tuple[Config, Highscores]:
     config = load_config(config_path)
-    highscores = Highscores(HIGHSCORES_DIR / config.highscore_filename)
+    filename = Path(config.highscore_filename).name
+    highscores = Highscores(HIGHSCORES_DIR / filename)
     return config, highscores
 
 
