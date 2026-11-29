@@ -10,6 +10,10 @@ WEST_BIT = 8
 ALL_WALLS = NORTH_BIT | EAST_BIT | SOUTH_BIT | WEST_BIT
 
 
+class MazeError(Exception):
+    """The maze generator package failed or returned an unusable maze."""
+
+
 class Direction(Enum):
 
     UP = (0, -1)
@@ -74,7 +78,18 @@ class Cell:
 class Map:
 
     def __init__(self, width: int, height: int, seed: int) -> None:
-        maze = MazeGenerator(size=(width, height), perfect=False, seed=seed).maze
+        try:
+            maze = MazeGenerator(size=(width, height), perfect=False,
+                                 seed=seed).maze
+        except Exception as e:
+            raise MazeError(f"maze generation failed: {e!r}") from e
+        if (not isinstance(maze, list) or not maze
+                or not all(isinstance(row, list) and row for row in maze)
+                or len({len(row) for row in maze}) != 1
+                or not all(isinstance(v, int) and 0 <= v <= 15
+                           for row in maze for v in row)):
+            raise MazeError("maze generation failed: the generator returned"
+                            " an invalid maze")
         self.width: int = len(maze[0])
         self.height: int = len(maze)
         self.cells: list[list[Cell]] = [[Cell.from_value(value) for value in row] for row in maze]
