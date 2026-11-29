@@ -9,7 +9,6 @@ authors = [
 requires-python = ">=3.10"
 dependencies = [
     "mazegenerator>=1.2.1",
-    "pydantic>=2.14.1",
     "pygame-ce>=2.5.8",
 ]
 
