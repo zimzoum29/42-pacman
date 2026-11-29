@@ -111,8 +111,10 @@ class Config:
 
     def _set_seed(self, seed: int) -> None:
         error_msg = "seed"
-        if not isinstance(seed, int):
+        if not isinstance(seed, int) or isinstance(seed, bool):
             error_msg += " must be an int"
+        elif seed < 1:
+            error_msg += " must be > 0"
         else:
             self.seed: int = seed
             return
