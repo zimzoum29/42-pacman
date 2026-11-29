@@ -17,7 +17,7 @@ NAME_BOX_X = 450
 NAME_BOX_Y = 540
 NAME_BOX_W = 900
 NAME_BOX_H = 150
-MAX_LEN = 20
+MAX_LEN = 10
 
 class EndScreen:
 
@@ -34,14 +34,7 @@ class EndScreen:
         self._title = window.load_image(WIN_PATH if self._won else GAME_OVER_PATH)
         self._skip_save = window.load_image(SKIP_SAVE_PATH)
         self._background = window.load_image(SAVE_BG_PATH)
-        self._input_name = TextBar(window,
-                                   NAME_BOX_W,
-                                   NAME_BOX_H,
-                                   NAME_BOX_X,
-                                   NAME_BOX_Y,
-                                   MAX_LEN,
-                                   "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ",
-                                   draw_frame=False)
+        self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ", draw_frame=False)
 
     def update(self, keys: list[Key]) -> Action | None:
         for key in keys:
