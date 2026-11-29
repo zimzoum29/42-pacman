@@ -1,5 +1,5 @@
 PYTHON  := uv run python3
-MAIN    := pacman.py
+MAIN    := pac-man.py
 CONFIG  := config.json
 
 MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
