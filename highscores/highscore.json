@@ -4,6 +4,11 @@
         "level": 7,
         "won": false
     },
+    "ez win": {
+        "score": 2720,
+        "level": 10,
+        "won": true
+    },
     "to easy": {
         "score": 2310,
         "level": 2,
@@ -43,10 +48,5 @@
         "score": 220,
         "level": 10,
         "won": true
-    },
-    "qeqweq": {
-        "score": 50,
-        "level": 1,
-        "won": false
     }
 }
