@@ -13,10 +13,10 @@ FIRST_BUTTON_Y = 0.37
 BUTTON_SPACING = 0.0
 
 GHOST_Y = 0.92
-PACMAN_Y = 0.914
+PACMAN_Y = 0.92
 SPRITE_SPEED = 660.0
 GHOST_GAP = 0.065
-FRAME_TIME_SPRITE = 0.15
+FRAME_TIME_SPRITE = 0.07
 GHOST_FRAME_TIME = 0.15
 GHOST_FRAMES = 2
 MAX_DT = 0.1
@@ -53,7 +53,7 @@ class HomeScreen:
         self._pacman_y = window.ratio_y(PACMAN_Y)
         self._ghost_y = window.ratio_y(GHOST_Y)
         self._pacman_frames = [
-            window.load_image(f"pacman/assets/pacman_{i}.png")
+            window.load_image(f"pacman/assets/pacman_anim_{i}.png")
             for i in range(3)
         ]
         self._pacman_order = (0, 1, 2, 1)
