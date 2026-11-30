@@ -27,7 +27,7 @@ class EndScreen:
         self._title = window.load_image(WIN_PATH if self._won else GAME_OVER_PATH)
         self._skip_save = window.load_image(SKIP_SAVE_PATH)
         self._background = window.load_image(SAVE_BG_PATH)
-        self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789", draw_frame=False)
+        self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ", draw_frame=False)
         self._digits = {str(d): window.load_image(ASSET_DIR / f"digit_{d}.png") for d in range(10)}
 
     def update(self, keys: list[Key]) -> Action | None:
