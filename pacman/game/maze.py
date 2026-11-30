@@ -7,7 +7,6 @@ NORTH_BIT = 1
 EAST_BIT = 2
 SOUTH_BIT = 4
 WEST_BIT = 8
-ALL_WALLS = NORTH_BIT | EAST_BIT | SOUTH_BIT | WEST_BIT
 
 
 class MazeError(Exception):
@@ -126,4 +125,4 @@ class Map:
         if self.cells[y][x].has_wall(direction):
             return False
         nx, ny = x + direction.dx, y + direction.dy
-        return 0 <= nx < self.width and 0 <= ny < self.height# Pourquoi faire ? Remplacer par un return True
+        return 0 <= nx < self.width and 0 <= ny < self.height

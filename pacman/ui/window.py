@@ -1,7 +1,7 @@
 import pygame
 import os
 import math
-from enum import Enum, auto, IntEnum
+from enum import IntEnum
 from pathlib import Path
 
 Color = tuple[int, int, int]
@@ -9,16 +9,11 @@ Color = tuple[int, int, int]
 BLACK: Color = (0, 0, 0)
 WHITE: Color = (255, 255, 255)
 YELLOW: Color = (255, 210, 0)
-CYAN: Color = (0, 255, 255)
 BLUE: Color = (0, 0, 255)
 DARK_BLUE: Color = (10, 10, 90)
 RED: Color = (255, 0, 0)
-PINK: Color = (255, 128, 233)
-ORANGE: Color = (255, 128, 0)
 TRANSPARENT: Color = (255, 0, 255)
 
-SCREEN_MARGIN = 80
-MIN_HEIGHT = 480
 WINDOW_WIDTH = 1800
 WINDOW_HEIGHT = 1000
 
@@ -35,7 +30,7 @@ def _build_members() -> dict[str, int]:
     for attr in dir(pygame):
         if not attr.startswith("K_"):
             continue
-        name = attr[2:].upper()#Possible remove ?
+        name = attr[2:].upper()
         if name.isdigit():
             name = f"DIGIT_{name}"#!!
         name = _RENAMES.get(name, name)
@@ -161,9 +156,6 @@ class Window:
 
     def ratio_y(self, ratio: float):
         return int(self.height * ratio)
-
-    def font_size(self, divisor: int):
-        return max(self.height // divisor, 12)
 
     def fill(self, color: Color = BLACK):
         self._surface.fill(color)

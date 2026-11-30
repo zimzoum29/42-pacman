@@ -2,7 +2,7 @@ import pygame
 
 from ..button import Action
 from ...highscores import Entry
-from ..window import TRANSPARENT, WHITE, YELLOW, BLUE, DARK_BLUE, Color, Key, Window
+from ..window import TRANSPARENT, WHITE, YELLOW, BLUE, DARK_BLUE, Key, Window
 from ...path import ASSET_DIR
 
 BACKGROUND_PATH = ASSET_DIR / "leaderboard_bg.png"
@@ -22,6 +22,7 @@ ROW_RADIUS = 12
 ROW_PADDING = 6
 SCORE_W = 260
 RANK_RATIO = 2
+BADGE_RATIO = 1.6
 SLANT_W = 20
 
 
@@ -70,7 +71,7 @@ class LeaderboardScreen:
         rect_y_offset = int((rect_h - size) * 1.5)
         padding = ROW_PADDING
         inner_h = rect_h - (padding * 2)
-        rank_rect_w = int(inner_h * RANK_RATIO)
+        rank_rect_w = int(inner_h * BADGE_RATIO)
         score_rect_w = SCORE_W
         name_margin_left = 25
         row_bg = self._get_row_bg_image(size)

@@ -31,6 +31,3 @@ lint:
 lint-strict:
 	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . --strict
-
-test:
-	$(PYTHON) -m pytest

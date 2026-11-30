@@ -1,4 +1,3 @@
-from enum import Enum, auto
 from .window import Window
 from .screen.base import Action
 
