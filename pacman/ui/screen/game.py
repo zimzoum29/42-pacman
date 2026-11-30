@@ -82,6 +82,8 @@ PACMAN_FRAMES = 3
 CHOMP_CYCLE = (0, 1, 2, 1)
 STOPPED_FRAME = 1
 
+FOG_RADIUS = int(CELL_SIZE * 2.5)
+
 
 class GameScreen:
 
@@ -151,6 +153,7 @@ class GameScreen:
                 for frame in range(PACMAN_FRAMES)]
             for d, name in DIRECTION_NAMES.items()
         }
+        self._fog_surface = None
 
     def _load_level(self) -> None:
         self._level = self._game.level
@@ -269,6 +272,8 @@ class GameScreen:
                 self._window.blit(self._floor_img, x, y)
         for image, x, y in self._walls:
             self._window.blit(image, x, y)
+        if self._game.level in [3, 6, 9]:
+            self._draw_fog()
         self._draw_pacgums()
         self._draw_ghosts()
         self._draw_pacman()
@@ -441,3 +446,17 @@ class GameScreen:
             self._window.blit(self._pause_overlay, 0, 0)
         cx, cy = self._cell_center(self._map.width / 2 - 0.5, self._map.height / 2 - 0.5)
         self._blit_center(image, cx, cy)
+
+    def _draw_fog(self) -> None:
+        if self._game.countdown > 0.0:
+            return
+        half = self._thick // 2
+        map_x = self._origin_x + half
+        map_y = self._origin_y + half
+        map_w = self._map.width * self._cell - self._thick
+        map_h = self._map.height * self._cell - self._thick
+
+        cx, cy = self._cell_center(*self._game.pacman.position)
+        self._window.draw_fog(
+            map_x, map_y, map_w, map_h, BLACK, int(cx), int(cy), FOG_RADIUS
+        )

@@ -154,7 +154,10 @@ class Window:
             if event.type == pygame.QUIT:
                 pressed.append(Key.QUIT)
             elif event.type == pygame.KEYDOWN:
-                key = Key(event.key)
+                try:
+                    key = Key(event.key)
+                except ValueError:
+                    continue
                 pressed.append(key)
         return pressed
 
@@ -405,3 +408,76 @@ class Window:
         for surface in surfaces:
             self._surface.blit(surface, (x, top))
             x += surface.get_width() + gap
+
+    def _get_transparent_row(self, width: int, bpp: int) -> memoryview:
+        """Met en cache une ligne de pixels TRANSPARENT pour éviter toute allocation par frame."""
+        needed = width * bpp
+        row = getattr(self, "_transparent_row", None)
+        if row is None or len(row) < needed:
+            tmp = pygame.Surface((1, 1))
+            tmp.set_at((0, 0), TRANSPARENT)
+            view = tmp.get_view("0")
+            px = bytes(memoryview(view)[:bpp])
+            del view
+            self._transparent_row = memoryview(px * width)
+        return self._transparent_row
+
+    def draw_fog(
+        self,
+        map_x: int,
+        map_y: int,
+        width: int,
+        height: int,
+        color: Color,
+        x: int,
+        y: int,
+        radius: int,
+        surface: pygame.Surface | None = None,
+    ) -> None:
+        """
+        Dessine un rectangle opaque de couleur `color` placé en (map_x, map_y)
+        avec un trou circulaire transparent centré en (x, y) de rayon `radius`.
+        (x, y) sont en coordonnées fenêtre (même repère que map_x, map_y).
+        """
+        if width <= 0 or height <= 0:
+            return
+
+        fog = getattr(self, "_fog_surface", None)
+        if fog is None or fog.get_width() != width or fog.get_height() != height:
+            fog = self.new_image(width, height, color)
+            fog.set_colorkey(TRANSPARENT)
+            self._fog_surface = fog
+        else:
+            fog.fill(color)
+
+        cx = int(x - map_x)
+        cy = int(y - map_y)
+        r = int(radius)
+
+        if r > 0:
+            y0 = max(0, cy - r)
+            y1 = min(height, cy + r + 1)
+            if y0 < y1:
+                bpp = fog.get_bytesize()
+                pitch = fog.get_pitch()
+                trans_mv = self._get_transparent_row(min(width, 2 * r + 1), bpp)
+
+                dst_view = fog.get_view("0")
+                dst_buf = memoryview(dst_view)
+                r2 = r * r
+
+                for py in range(y0, y1):
+                    dy = py - cy
+                    dx_max = math.isqrt(r2 - dy * dy)
+                    px0 = max(0, cx - dx_max)
+                    px1 = min(width, cx + dx_max + 1)
+                    if px0 < px1:
+                        n_bytes = (px1 - px0) * bpp
+                        start = py * pitch + px0 * bpp
+                        dst_buf[start:start + n_bytes] = trans_mv[:n_bytes]
+
+                del dst_buf
+                del dst_view
+
+        target = self._surface if surface is None else surface
+        target.blit(fog, (map_x, map_y))
