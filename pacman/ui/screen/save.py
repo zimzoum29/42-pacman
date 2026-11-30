@@ -96,7 +96,7 @@ class TextBar:
         elif (len(key.char) == 1
               and key.char.upper() in self._authorized_characters
               and self.text_len < self._max_characters):
-            self.current_text += key.char
+            self.current_text += key.char.upper()
             self.text_len += 1
 
     def draw(self) -> None:
