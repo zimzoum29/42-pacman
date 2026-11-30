@@ -9,7 +9,7 @@ class ConfigError(Exception):
 class Config:
 
     default: dict = {
-        "highscore_filename": "highscore.json",
+        "highscore_filename": "highscores.json",
         "lives": 3,
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
@@ -22,8 +22,7 @@ class Config:
                  highscore_filename: str = default["highscore_filename"],
                  lives: int = default["lives"],
                  points_per_pacgum: int = default["points_per_pacgum"],
-                 points_per_super_pacgum: int = (
-                     default["points_per_super_pacgum"]),
+                 points_per_super_pacgum: int = (default["points_per_super_pacgum"]),
                  points_per_ghost: int = default["points_per_ghost"],
                  seed: int = default["seed"],
                  level_max_time: int = default["level_max_time"]) -> None:
@@ -69,7 +68,7 @@ class Config:
 
     def _set_points_per_pacgum(self, points_per_pacgum: int) -> None:
         error_msg = "points_per_pacgum"
-        if not isinstance(points_per_pacgum, int):
+        if not isinstance(points_per_pacgum, int) or isinstance(points_per_pacgum, bool):
             error_msg += " must be an int"
         elif points_per_pacgum < 1:
             error_msg += " must be > 0"
@@ -80,10 +79,9 @@ class Config:
         self.points_per_pacgum = self.default["points_per_pacgum"]
         self.config_file_errors.append(error_msg)
 
-    def _set_points_per_super_pacgum(self,
-                                     points_per_super_pacgum: int) -> None:
+    def _set_points_per_super_pacgum(self, points_per_super_pacgum: int) -> None:
         error_msg = "points_per_super_pacgum"
-        if not isinstance(points_per_super_pacgum, int):
+        if not isinstance(points_per_super_pacgum, int) or isinstance(points_per_super_pacgum, bool):
             error_msg += " must be an int"
         elif points_per_super_pacgum < 1:
             error_msg += " must be > 0"
@@ -98,7 +96,7 @@ class Config:
 
     def _set_points_per_ghost(self, points_per_ghost: int) -> None:
         error_msg = "points_per_ghost"
-        if not isinstance(points_per_ghost, int):
+        if not isinstance(points_per_ghost, int) or isinstance(points_per_ghost, bool):
             error_msg += " must be an int"
         elif points_per_ghost < 1:
             error_msg += " must be > 0"
@@ -124,7 +122,7 @@ class Config:
 
     def _set_level_max_time(self, level_max_time: int) -> None:
         error_msg = "level_max_time"
-        if not isinstance(level_max_time, int):
+        if not isinstance(level_max_time, int) or isinstance(level_max_time, bool):
             error_msg += " must be an int"
         elif level_max_time < 60:
             error_msg += " must be >= 60"

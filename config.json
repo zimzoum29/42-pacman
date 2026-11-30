@@ -5,5 +5,5 @@
     "points_per_ghost": 200,
     "seed": 42,
     "level_max_time": 120,
-    "highscore_filename": "highscore.json"
+    "highscore_filename": "highscores.json"
 }
