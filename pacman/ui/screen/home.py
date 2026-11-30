@@ -53,7 +53,7 @@ class HomeScreen:
         self._pacman_y = window.ratio_y(PACMAN_Y)
         self._ghost_y = window.ratio_y(GHOST_Y)
         self._pacman_frames = [
-            window.load_image(f"pacman/assets/pacman_anim_{i}.png")
+            window.load_image(ASSET_DIR / f"pacman_anim_{i}.png")
             for i in range(3)
         ]
         self._pacman_order = (0, 1, 2, 1)
