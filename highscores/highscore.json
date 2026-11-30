@@ -1,4 +1,9 @@
 {
+    "zim goat": {
+        "score": 24100,
+        "level": 10,
+        "won": true
+    },
     "zim": {
         "score": 15050,
         "level": 7,
@@ -43,10 +48,5 @@
         "score": 220,
         "level": 10,
         "won": true
-    },
-    "qeqweq": {
-        "score": 50,
-        "level": 1,
-        "won": false
     }
 }

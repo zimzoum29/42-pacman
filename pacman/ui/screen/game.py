@@ -50,6 +50,7 @@ BLINK_PERIOD = 0.25
 GHOST_NAMES = ("blinky", "pinky", "inky", "clyde")
 GHOST_FRAMES = 2
 GHOST_FRAME_TIME = 0.15
+MAX_HEARTS = 3
 
 DIRECTION_NAMES: dict[Direction, str] = {
     Direction.UP: "up",
@@ -74,7 +75,6 @@ SCORE_POS = (180, 150)
 LIVES_POS = (180, 30)
 LEVEL_POS = (180, 290)
 TIME_POS = (180, -100)
-HEARTS_PER_ROW = 3
 HEART_GAP = 6
 DIGIT_GAP = 2
 
@@ -415,15 +415,29 @@ class GameScreen:
         if full is None or empty is None:
             return
         lives = self._game.lives
-        slots = max(lives, self._game.config.lives)
-        w, h = full.get_width(), full.get_height()
+        if lives > MAX_HEARTS:
+            self._draw_lives_count(full, lives, center_x, top)
+            return
+        slots = min(max(lives, self._game.config.lives), MAX_HEARTS)
+        w = full.get_width()
+        row_w = slots * w + (slots - 1) * HEART_GAP
         for index in range(slots):
-            row, col = divmod(index, HEARTS_PER_ROW)
-            in_row = min(HEARTS_PER_ROW, slots - row * HEARTS_PER_ROW)
-            row_w = in_row * w + (in_row - 1) * HEART_GAP
-            hx = center_x - row_w // 2 + col * (w + HEART_GAP)
-            hy = top + row * (h + HEART_GAP)
-            self._window.blit(full if index < lives else empty, hx, hy)
+            hx = center_x - row_w // 2 + index * (w + HEART_GAP)
+            self._window.blit(full if index < lives else empty, hx, top)
+
+    def _draw_lives_count(self, heart: pygame.Surface, lives: int, center_x: int, top: int) -> None:
+        images = [self._digits.get(char) for char in str(lives)]
+        if any(image is None for image in images):
+            return
+        digits_w = (sum(image.get_width() for image in images)
+                    + DIGIT_GAP * (len(images) - 1))
+        total = digits_w + HEART_GAP + heart.get_width()
+        x = center_x - total // 2
+        digit_top = top + (heart.get_height() - images[0].get_height()) // 2
+        for image in images:
+            self._window.blit(image, x, digit_top)
+            x += image.get_width() + DIGIT_GAP
+        self._window.blit(heart, x - DIGIT_GAP + HEART_GAP, top)
 
     def _draw_countdown(self) -> None:
         game = self._game
