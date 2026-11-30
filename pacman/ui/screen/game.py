@@ -113,10 +113,6 @@ class GameScreen:
                     for frame in range(GHOST_FRAMES)]
             for color in ("blue", "white")
         }
-        self._pacman_imgs = {
-            d: window.load_image(ASSET_DIR / f"pacman_{name}.png")
-            for d, name in DIRECTION_NAMES.items()
-        }
         self._arrow_imgs = {
             d: window.load_image(ASSET_DIR / f"arrow_{name}.png")
             for d, name in DIRECTION_NAMES.items()
