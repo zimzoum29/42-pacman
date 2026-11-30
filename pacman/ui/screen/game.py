@@ -248,7 +248,7 @@ class GameScreen:
                     self._game.toggle_cheat()
                 else:
                     self._game.cheat = True
-            elif key in self._cheat_keys and self._game.cheat:
+            elif (key in self._cheat_keys and self._game.cheat and self._game.status is Status.PLAYING):
                 self._cheat_keys[key]()
             
 
@@ -279,6 +279,8 @@ class GameScreen:
         self._draw_pacman()
         self._draw_stats()
         self._draw_countdown()
+        if self._game.cheat:
+            self._draw_cheat()
 
         if self._game.status is Status.PAUSE:
             self._window.blit(self._pause_overlay, 0, 0)
@@ -286,8 +288,6 @@ class GameScreen:
                 self._window.blit_centered_x(
                     self._paused_title, self._window.ratio_y(PAUSED_TITLE_Y))
             self._draw_buttons()
-        if self._game.cheat and self._game.status is Status.PLAYING:
-            self._draw_cheat()
 
     def _draw_pacgums(self) -> None:
         for y, row in enumerate(self._map.cells):
