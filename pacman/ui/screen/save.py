@@ -2,7 +2,7 @@ import time
 import pygame
 
 from ...game.game import Game, Status
-from ..window import Window, Key, WHITE, BLACK
+from ..window import Window, Key, WHITE, BLACK, RED
 from ..button import Action
 from ...highscores import Highscores
 from ...path import ASSET_DIR
@@ -35,7 +35,7 @@ class EndScreen:
         self._title = window.load_image(WIN_PATH if self._won else GAME_OVER_PATH)
         self._skip_save = window.load_image(SKIP_SAVE_PATH)
         self._background = window.load_image(SAVE_BG_PATH)
-        self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ", draw_frame=False)
+        self._input_name = TextBar(window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN, "QWERTYUIOPASDFGHJKLZXCVBNM0123456789", draw_frame=False)
         self._digits = {str(d): window.load_image(ASSET_DIR / f"digit_{d}.png") for d in range(10)}
 
     def update(self, keys: list[Key]) -> Action | None:
@@ -44,7 +44,7 @@ class EndScreen:
                 return Action.QUIT
             if key is Key.ESCAPE:
                 return Action.HOME
-            if key is Key.ENTER:
+            if key is Key.ENTER and self._input_name.text_len > 0:
                 self._highscores.update(self._input_name.current_text, self._game.score, self._game.level, self._won)
                 return Action.HOME
             self._input_name.update(key)
@@ -74,6 +74,9 @@ class EndScreen:
         self._window.blit_text_images(self._digits, str(self._game.score),
                                       self._window.width // 2, top)
 
+    def _draw_error(self) -> None:
+        self._window.text_centered(self._error_message, 10, 10, RED)
+
 class TextBar:
 
     def __init__(self, window: Window, w: int, h: int, x: int, y: int, max_characters: int, authorized_characters: str, draw_frame: bool = True) -> None:
@@ -90,7 +93,7 @@ class TextBar:
         self.text_len = 0
 
     def update(self, key: Key) -> None:
-        if key is Key.BACKSPACE and len(self.current_text) > 0:
+        if key is Key.BACKSPACE and self.text_len > 0:
             self.current_text = self.current_text[:-1]
             self.text_len -= 1
         elif (len(key.char) == 1
