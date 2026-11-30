@@ -1,6 +1,6 @@
 import json
 
-MAX_LIVES = 3
+MAX_LIVES = 99
 
 class ConfigError(Exception):
     pass
