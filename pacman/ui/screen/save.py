@@ -88,32 +88,21 @@ class TextBar:
 
         self.current_text = ""
         self.text_len = 0
-        self._cursor_blink = 0.5
-        self._last_blink = time.monotonic()
-        self._cursor_printed = True
-        self._cursor_index = 0
 
     def update(self, key: Key) -> None:
-        if key is Key.BACKSPACE and self._cursor_index > 0:
-            self.current_text = (self.current_text[:self._cursor_index - 1] + self.current_text[self._cursor_index:])
-            self._cursor_index -= 1
+        if key is Key.BACKSPACE and len(self.current_text) > 0:
+            self.current_text = self.current_text[:-1]
             self.text_len -= 1
-        elif key is Key.LEFT and self._cursor_index > 0:
-            self._cursor_index -= 1
-        elif key is Key.RIGHT and self._cursor_index < self.text_len:
-            self._cursor_index += 1
         elif (len(key.char) == 1
               and key.char.upper() in self._authorized_characters
               and self.text_len < self._max_characters):
-            self.current_text = (self.current_text[:self._cursor_index] + key.char + self.current_text[self._cursor_index:])
-            self._cursor_index += 1
+            self.current_text += key.char
             self.text_len += 1
 
     def draw(self) -> None:
         if self._draw_frame:
             self._draw_bar()
         self._draw_text()
-        self._draw_cursor()
 
     def _draw_bar(self) -> None:
         self._window.draw_rounded_rect(self.x, self.y, self.w, self.h, 20, BLACK)
@@ -121,12 +110,3 @@ class TextBar:
 
     def _draw_text(self) -> None:
         self._window.text_centered_in_rect(self.current_text, self.x, self.y, self.w, self.h, self.h // 2, WHITE)
-
-    def _draw_cursor(self) -> None:
-        now = time.monotonic()
-        if now - self._last_blink > self._cursor_blink:
-            self._cursor_printed = not self._cursor_printed
-            self._last_blink = now
-
-        if not self._cursor_printed:
-            return
