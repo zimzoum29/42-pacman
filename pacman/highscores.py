@@ -37,7 +37,7 @@ class Highscores:
 
     @classmethod
     def _parse(cls, value: object) -> Entry | None:
-        
+
         if cls._is_int(value, 0):
             return Entry(score=value, level=0, won=False)
         if isinstance(value, dict):
