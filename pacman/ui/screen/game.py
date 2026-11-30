@@ -78,6 +78,9 @@ HEARTS_PER_ROW = 3
 HEART_GAP = 6
 DIGIT_GAP = 2
 
+PACMAN_FRAMES = 3
+CHOMP_CYCLE = (0, 1, 2, 1)
+STOPPED_FRAME = 1
 
 
 class GameScreen:
@@ -146,6 +149,12 @@ class GameScreen:
         self._go_img = window.load_image(GO_PATH)
         self._count_imgs = {n: window.load_image(path)
                             for n, path in COUNT_PATHS.items()}
+
+        self._pacman_imgs = {
+            d: [window.load_image(ASSET_DIR / f"pacman_{name}_{frame}.png")
+                for frame in range(PACMAN_FRAMES)]
+            for d, name in DIRECTION_NAMES.items()
+        }
 
     def _load_level(self) -> None:
         self._level = self._game.level
@@ -323,7 +332,12 @@ class GameScreen:
         facing = pacman.direction or pacman.last_direction
         cx, cy = self._cell_center(*pacman.position)
 
-        sprite = self._pacman_imgs[facing]
+        if pacman.direction is None:
+            frame = STOPPED_FRAME
+        else:
+            step = int(pacman.progress * len(CHOMP_CYCLE)) % len(CHOMP_CYCLE)
+            frame = CHOMP_CYCLE[step]
+        sprite = self._pacman_imgs[facing][frame]
         if sprite is not None:
             self._blit_center(sprite, cx, cy)
 
