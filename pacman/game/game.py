@@ -197,7 +197,8 @@ class Game:
         for ghost in self.ghosts:
             if not ghost.is_active:
                 ghost.respawn_time = max(0.0, ghost.respawn_time - dt)
-        self.time_left -= dt
+        if not self.player_immortality:
+            self.time_left -= dt
         if self.time_left <= 0:
             self.time_left = float(self.config.level_max_time)
             self.lose_life()
