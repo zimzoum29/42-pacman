@@ -124,8 +124,8 @@ class Config:
         error_msg = "level_max_time"
         if not isinstance(level_max_time, int) or isinstance(level_max_time, bool):
             error_msg += " must be an int"
-        elif level_max_time < 60:
-            error_msg += " must be >= 60"
+        elif level_max_time < 10:
+            error_msg += " must be >= 10"
         else:
             self.level_max_time: int = level_max_time
             return

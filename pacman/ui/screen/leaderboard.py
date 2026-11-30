@@ -10,21 +10,19 @@ BACKGROUND_PATH = ASSET_DIR / "leaderboard_bg.png"
 RESULT_WIN_PATH = ASSET_DIR / "result_win.png"
 RESULT_LOSE_PATH = ASSET_DIR / "result_lose.png"
 
-TITLE = "LEADERBOARD"
-TITLE_Y = 0.10
-
-TITLE_FONT_SIZE = 100
 ROW_FONT_SIZE = 50
 FIRST_ROW_Y = 0.20
 ROW_SPACING = 0.07
-
 MAX_ROWS = 10
-
-WIN_COLOR: Color = (80, 230, 120)
-LOSE_COLOR: Color = (255, 90, 90)
 LEVEL_COL_X = 450
 RESULT_COL_X = 590
 COL_W = 140
+ROW_W = 1000
+ROW_RADIUS = 12
+ROW_PADDING = 6
+SCORE_W = 260
+RANK_RATIO = 2
+SLANT_W = 20
 
 
 class LeaderboardScreen:
@@ -33,7 +31,7 @@ class LeaderboardScreen:
         self._window = window
         self._background = window.load_image(BACKGROUND_PATH)
         self._rows = sorted(scores.items(), key=lambda row: row[1].score, reverse=True)[:MAX_ROWS]
-        self._row_bg_image = None
+        self._row_bg_image: pygame.Surface | None = None
         self._result_win = window.load_image(RESULT_WIN_PATH)
         self._result_lose = window.load_image(RESULT_LOSE_PATH)
         self._rank_imgs = [window.load_image(ASSET_DIR / f"rank_{i}.png")
@@ -67,13 +65,13 @@ class LeaderboardScreen:
         if not self._rows:
             self._window.text_centered("NO SCORE YET", y, size, YELLOW)
             return
-        rect_w = 1000
+        rect_w = ROW_W
         rect_h = int(size * 1.2)
         rect_y_offset = int((rect_h - size) * 1.5)
-        padding = 6
+        padding = ROW_PADDING
         inner_h = rect_h - (padding * 2)
-        rank_rect_w = int(inner_h * 1.6)
-        score_rect_w = 260
+        rank_rect_w = int(inner_h * RANK_RATIO)
+        score_rect_w = SCORE_W
         name_margin_left = 25
         row_bg = self._get_row_bg_image(size)
         step = self._window.ratio_y(ROW_SPACING)
@@ -107,21 +105,19 @@ class LeaderboardScreen:
             y += step
 
     def _get_row_bg_image(self, size: int) -> pygame.Surface:
-        if getattr(self, "_row_bg_image", None) is not None:
+        if self._row_bg_image is not None:
             return self._row_bg_image
-        rect_w = 1000
         rect_h = int(size * 1.2)
-        rect_radius = 12
-        padding = 6
-        inner_h = rect_h - (padding * 2)
-        inner_radius = max(4, rect_radius - padding)
-        rank_rect_w = int(inner_h * 2)
-        score_rect_w = 260
-        bg_img = self._window.new_image(rect_w, rect_h, TRANSPARENT)
-        self._window.draw_rounded_rect(0, 0, rect_w, rect_h, rect_radius, BLUE, surface=bg_img)
-        slant_w = 20
-        self._window.draw_slanted_badge(0, 0, rank_rect_w, rect_h, rect_radius, slant_w, DARK_BLUE, surface=bg_img)
-        score_local_x = rect_w - padding - score_rect_w
-        self._window.draw_rounded_rect(score_local_x, padding, score_rect_w, inner_h, inner_radius, DARK_BLUE, surface=bg_img)
+        inner_h = rect_h - (ROW_PADDING * 2)
+        inner_radius = max(4, ROW_RADIUS - ROW_PADDING)
+        rank_rect_w = int(inner_h * RANK_RATIO)
+        bg_img = self._window.new_image(ROW_W, rect_h, TRANSPARENT)
+        self._window.draw_rounded_rect(0, 0, ROW_W, rect_h, ROW_RADIUS,
+                                       BLUE, surface=bg_img)
+        self._window.draw_slanted_badge(0, 0, rank_rect_w, rect_h, ROW_RADIUS,
+                                        SLANT_W, DARK_BLUE, surface=bg_img)
+        score_x = ROW_W - ROW_PADDING - SCORE_W
+        self._window.draw_rounded_rect(score_x, ROW_PADDING, SCORE_W, inner_h,
+                                       inner_radius, DARK_BLUE, surface=bg_img)
         self._row_bg_image = bg_img
-        return self._row_bg_image
+        return bg_img

@@ -38,7 +38,6 @@ class Game:
         self.score = 0
         self.lives = config.lives
         self.status = Status.PLAYING
-        self.frightened_time = FRIGHTENED_DURATION
         self.current_mode = GhostMode.CHASE
         self.mode_timer = CHASE_DURATION
         self._rng = random.Random()
@@ -51,7 +50,7 @@ class Game:
         self.ghosts_frozen = False
         self.fast = False
 
-    def toggle_cheat(self):
+    def disable_cheat(self):
         self.cheat = False
         self.player_immortality = False
         self.ghosts_frozen = False
@@ -82,8 +81,6 @@ class Game:
         self.spawn = self.map.spawn_cell()
         self._init_entities()
         self.pacgums_left = self.map.count_pacgums()
-        self.time_left = float(self.config.level_max_time)
-        self.frightened_time = 0.0
         self.time_left = float(self.config.level_max_time)
         self.frightened_time = 0.0
         self._start_countdown()

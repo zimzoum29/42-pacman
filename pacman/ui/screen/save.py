@@ -1,8 +1,5 @@
-import time
-import pygame
-
 from ...game.game import Game, Status
-from ..window import Window, Key, WHITE, BLACK, RED
+from ..window import Window, Key, WHITE, BLACK
 from ..button import Action
 from ...highscores import Highscores
 from ...path import ASSET_DIR
@@ -24,11 +21,6 @@ class EndScreen:
 
     def __init__(self, window: Window, game: Game, highscores: Highscores) -> None:
         self._window = window
-        self.stats = {
-            "score": game.score,
-            "time_left": game.time_left,
-            "lives_left": game.lives
-        }
         self._game = game
         self._highscores = highscores
         self._won = game.status is Status.VICTORY
@@ -44,7 +36,7 @@ class EndScreen:
                 return Action.QUIT
             if key is Key.ESCAPE:
                 return Action.HOME
-            if key is Key.ENTER and self._input_name.text_len > 0:
+            if key is Key.ENTER and self._input_name.current_text:
                 self._highscores.update(self._input_name.current_text, self._game.score, self._game.level, self._won)
                 return Action.HOME
             self._input_name.update(key)
@@ -74,8 +66,6 @@ class EndScreen:
         self._window.blit_text_images(self._digits, str(self._game.score),
                                       self._window.width // 2, top)
 
-    def _draw_error(self) -> None:
-        self._window.text_centered(self._error_message, 10, 10, RED)
 
 class TextBar:
 
@@ -93,14 +83,12 @@ class TextBar:
         self.text_len = 0
 
     def update(self, key: Key) -> None:
-        if key is Key.BACKSPACE and self.text_len > 0:
+        if key is Key.BACKSPACE:
             self.current_text = self.current_text[:-1]
-            self.text_len -= 1
         elif (len(key.char) == 1
               and key.char.upper() in self._authorized_characters
-              and self.text_len < self._max_characters):
+              and len(self.current_text) < self._max_characters):
             self.current_text += key.char.upper()
-            self.text_len += 1
 
     def draw(self) -> None:
         if self._draw_frame:

@@ -1,6 +1,51 @@
 {
-    "sqs": {
-        "score": 30,
+    "zim goat": {
+        "score": 24100,
+        "level": 10,
+        "won": true
+    },
+    "zim": {
+        "score": 15050,
+        "level": 7,
+        "won": false
+    },
+    "ez win": {
+        "score": 2720,
+        "level": 10,
+        "won": true
+    },
+    "to easy": {
+        "score": 2310,
+        "level": 2,
+        "won": false
+    },
+    "sdadas": {
+        "score": 2230,
+        "level": 1,
+        "won": false
+    },
+    "zz": {
+        "score": 2190,
+        "level": 1,
+        "won": false
+    },
+    "winwinwin": {
+        "score": 2110,
+        "level": 2,
+        "won": false
+    },
+    "zzzzzzzzzz": {
+        "score": 2090,
+        "level": 1,
+        "won": false
+    },
+    "dkkdf": {
+        "score": 1890,
+        "level": 1,
+        "won": false
+    },
+    "          ": {
+        "score": 280,
         "level": 1,
         "won": false
     }

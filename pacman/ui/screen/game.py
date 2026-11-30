@@ -6,19 +6,13 @@ from ...config import Config
 from ...game.game import LEVEL_COUNT, Game, Status
 from ...game.maze import Direction
 from ..button import Action, Button
-from ..window import BLACK, WHITE, Color, Key, Window
+from ..window import BLACK, Color, Key, Window
 from ...path import ASSET_DIR
 
 HUD_HEIGHT = 0.05
-HUD_FONT_SIZE = 36
 MARGIN = 0.03
 MAX_DT = 0.1
-
 YELLOW: Color = (255, 255, 0)
-WALL_COLOR: Color = (33, 33, 222)
-BLOCK_COLOR: Color = (20, 20, 120)
-GHOST_COLOR: Color = (255, 0, 0)
-FRIGHTENED_COLOR: Color = (60, 60, 255)
 
 KEY_DIRECTIONS: dict[Key, Direction] = {
     Key.UP: Direction.UP,
@@ -33,12 +27,6 @@ FLOOR_PATH = ASSET_DIR / "floor.png"
 WALL_H_PATH = ASSET_DIR / "wall_h.png"
 WALL_V_PATH = ASSET_DIR / "wall_v.png"
 BLOCK_PATH = ASSET_DIR / "block.png"
-BLINKY_PATH = ASSET_DIR / "blinky.png"
-CLYDE_PATH = ASSET_DIR / "clyde.png"
-PINKY_PATH = ASSET_DIR / "pinky.png"
-INKY_PATH = ASSET_DIR / "inky.png"
-FRIGHTENED_GHOST_PATH = ASSET_DIR / "frightened_ghost.png"
-FRIGHTENED_WHITE_PATH = ASSET_DIR / "frightened_ghost_white.png"
 PAUSED_TITLE_PATH = ASSET_DIR / "game_paused.png"
 CHEAT_BUBBLE_PATH = ASSET_DIR / "cheat_bubble.png"
 READY_PATH = ASSET_DIR / "ready.png"
@@ -83,6 +71,7 @@ CHOMP_CYCLE = (0, 1, 2, 1)
 STOPPED_FRAME = 1
 
 FOG_RADIUS = int(CELL_SIZE * 2.5)
+FOG_LEVEL = (3, 6, 9)
 
 
 class GameScreen:
@@ -153,7 +142,6 @@ class GameScreen:
                 for frame in range(PACMAN_FRAMES)]
             for d, name in DIRECTION_NAMES.items()
         }
-        self._fog_surface = None
 
     def _load_level(self) -> None:
         self._level = self._game.level
@@ -165,18 +153,14 @@ class GameScreen:
 
     def _compute_layout(self) -> None:
         window = self._window
-        margin = window.ratio_y(MARGIN)
+        self._cell = CELL_SIZE
+        self._thick = WALL_THICKNESS
         top = window.ratio_y(HUD_HEIGHT)
-        free_w = window.width - 2 * margin
-        free_h = window.height - top - margin
-        self._cell = min(free_w // self._map.width, free_h // self._map.height)
-        self._thick = max(self._cell // 8, 2)
+        free_h = window.height - top - window.ratio_y(MARGIN)
         map_w = self._cell * self._map.width
         map_h = self._cell * self._map.height
         self._origin_x = (window.width - map_w) // 2
         self._origin_y = top + (free_h - map_h) // 2
-        self._cell = CELL_SIZE
-        self._thick = WALL_THICKNESS
 
     def _build_walls(self) -> list[tuple[pygame.Surface, int, int]]:
         size = self._cell
@@ -208,11 +192,9 @@ class GameScreen:
         cell = self._cell
         self._pacgum_size = max(cell // 6, 2)
         self._super_size = max(cell // 3, 4)
-        self._entity_size = cell // 2
         new = self._window.new_image
         self._pacgum_img = new(self._pacgum_size, self._pacgum_size, YELLOW)
         self._super_img = new(self._super_size, self._super_size, YELLOW)
-        size = self._entity_size
 
     def cell_to_pixel(self, x: int, y: int) -> tuple[int, int]:
         return (self._origin_x + x * self._cell,
@@ -245,7 +227,7 @@ class GameScreen:
                 self._game.switch_pause()
             elif key is Key.C and self._game.status is Status.PLAYING:
                 if self._game.cheat:
-                    self._game.toggle_cheat()
+                    self._game.disable_cheat()
                 else:
                     self._game.cheat = True
             elif (key in self._cheat_keys and self._game.cheat and self._game.status is Status.PLAYING):
@@ -272,7 +254,7 @@ class GameScreen:
                 self._window.blit(self._floor_img, x, y)
         for image, x, y in self._walls:
             self._window.blit(image, x, y)
-        if self._game.level in [3, 6, 9]:
+        if self._game.level in FOG_LEVEL:
             self._draw_fog()
         self._draw_pacgums()
         self._draw_ghosts()

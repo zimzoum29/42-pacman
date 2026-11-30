@@ -28,7 +28,6 @@ class WindowError(Exception):
 
 _CUSTOM = {"QUIT": -1}
 _RENAMES = {"RETURN": "ENTER"}
-_OVERRIDES = {"PAUSE": pygame.K_p}
 
 
 def _build_members() -> dict[str, int]:
@@ -41,7 +40,6 @@ def _build_members() -> dict[str, int]:
             name = f"DIGIT_{name}"#!!
         name = _RENAMES.get(name, name)
         members[name] = getattr(pygame, attr)
-    members.update(_OVERRIDES)
     members.update(_CUSTOM)
     return members
 
