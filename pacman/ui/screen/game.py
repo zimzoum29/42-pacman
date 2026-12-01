@@ -10,7 +10,8 @@ import pygame
 from ...config import Config
 from ...game.game import LEVEL_COUNT, Game, Status
 from ...game.maze import Direction
-from ..button import Action, Button
+from ..button import Button
+from .base import Action
 from ..window import BLACK, Color, Key, Window
 from ...path import ASSET_DIR
 

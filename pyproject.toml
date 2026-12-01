@@ -23,3 +23,8 @@ dev = [
 
 [tool.uv]
 package = false
+
+
+[[tool.mypy.overrides]]
+module = ["mazegenerator", "mazegenerator.*"]
+ignore_missing_imports = true

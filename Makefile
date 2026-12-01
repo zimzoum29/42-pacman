@@ -2,6 +2,7 @@ PYTHON  := uv run python3
 MAIN    := pac-man.py
 CONFIG  := config.json
 
+FLAKE8_FLAGS := --extend-exclude .venv
 MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
               --ignore-missing-imports --disallow-untyped-defs \
               --check-untyped-defs
@@ -25,9 +26,9 @@ fclean: clean
 	rm -rf .venv
 
 lint:
-	$(PYTHON) -m flake8 .
+	$(PYTHON) -m flake8 . $(FLAKE8_FLAGS)
 	$(PYTHON) -m mypy . $(MYPY_FLAGS)
 
 lint-strict:
-	$(PYTHON) -m flake8 .
+	$(PYTHON) -m flake8 . $(FLAKE8_FLAGS)
 	$(PYTHON) -m mypy . --strict

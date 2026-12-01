@@ -2,7 +2,7 @@
 
 from ...game.game import Game, Status
 from ..window import Window, Key, WHITE, BLACK
-from ..button import Action
+from .base import Action
 from ...highscores import Highscores
 from ...path import ASSET_DIR
 

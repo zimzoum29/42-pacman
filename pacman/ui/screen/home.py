@@ -4,7 +4,8 @@ import time
 from pathlib import Path
 
 from ..window import Key, Window
-from ..button import Action, Button
+from ..button import Button
+from .base import Action
 from ...path import ASSET_DIR
 
 BACKGROUND_PATH = ASSET_DIR / "menu_bg.png"

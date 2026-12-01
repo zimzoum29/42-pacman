@@ -2,7 +2,7 @@
 
 import pygame
 
-from ..button import Action
+from .base import Action
 from ...highscores import Entry
 from ..window import TRANSPARENT, WHITE, YELLOW, BLUE, DARK_BLUE, Key, Window
 from ...path import ASSET_DIR

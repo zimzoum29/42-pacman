@@ -1,7 +1,7 @@
 """Instructions screen."""
 
 from ...config import Config
-from ..button import Action
+from .base import Action
 from ..window import Key, Window
 from ...path import ASSET_DIR
 
