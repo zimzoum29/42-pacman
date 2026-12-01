@@ -7,7 +7,7 @@ MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
               --ignore-missing-imports --disallow-untyped-defs \
               --check-untyped-defs
 
-.PHONY: install run debug clean fclean lint lint-strict test
+PACKAGE := dist/pacman
 
 install:
 	uv sync
@@ -32,3 +32,13 @@ lint:
 lint-strict:
 	$(PYTHON) -m flake8 . $(FLAKE8_FLAGS)
 	$(PYTHON) -m mypy . --strict
+
+package: install
+	uv run pyinstaller pac-man.py --onefile --noconfirm --name pacman \
+		--add-data "$(CURDIR)/pacman/assets:pacman/assets" \
+		--specpath build --workpath build/work --distpath $(PACKAGE)
+	cp config.json README.md $(PACKAGE)/
+	cd dist && zip -qr pacman-$$(uname -s | tr A-Z a-z).zip pacman
+
+
+.PHONY: install run debug clean fclean lint lint-strict package

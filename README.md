@@ -319,11 +319,11 @@ once it worked. Splitting the code into a logic layer and a display layer early 
 work in parallel with few conflicts. Once every feature was in, we audited the project
 against the subject and fixed the problems one at a time.
 
-Everything is documented in the [`docs/`](docs/) folder:
+Everything is documented in the [`project_management/`](project_management/) folder:
 
-- [`docs/README.md`](docs/README.md): team organisation, task split, key decisions and risks;
-- [`docs/timeline.md`](docs/timeline.md): Gantt chart, weekly activity, and progress against the subject;
-- [`docs/testing.md`](docs/testing.md): acceptance test plan, bugs found and fixed, and blocking points.
+- [`README.md`](README.md): team organisation, task split, key decisions and risks;
+- [`project_management/timeline.md`](project_management/timeline.md): Gantt chart, weekly activity, and progress against the subject;
+- [`project_management/testing.md`](project_management/testing.md): acceptance test plan, bugs found and fixed, and blocking points.
 
 ## Resources
 

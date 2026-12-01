@@ -7,7 +7,7 @@ from pathlib import Path
 from .config import Config, ConfigError, load_config
 from .highscores import Highscores
 from .path import HIGHSCORES_DIR
-from .ui.screen.base import Action, Screen
+from .path import DEFAULT_CONFIG, HIGHSCORES_DIR
 from .ui.screen.game import GameScreen
 from .ui.screen.home import HomeScreen
 from .ui.screen.instructions import InstructionsScreen
@@ -112,6 +112,8 @@ def main(argv: list[str]) -> int:
     Returns:
         The exit code: 0 on success, 1 on error.
     """
+    if len(argv) == 1 and getattr(sys, "frozen", False):
+        argv = [argv[0], str(DEFAULT_CONFIG)]
     if len(argv) != 2:
         print(USAGE, file=sys.stderr)
         return 1
