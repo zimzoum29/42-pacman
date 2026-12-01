@@ -1,3 +1,5 @@
+"""Entry point of the Pac-Man game."""
+
 import os
 import sys
 

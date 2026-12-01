@@ -1,3 +1,5 @@
+"""Leaderboard screen."""
+
 import pygame
 
 from ..button import Action
@@ -27,16 +29,24 @@ SLANT_W = 20
 
 
 class LeaderboardScreen:
+    """Screen showing the best scores."""
 
     def __init__(self, window: Window, scores: dict[str, Entry]) -> None:
+        """Sort the scores and load the images.
+
+        Args:
+            window: Window used to display the screen.
+            scores: Entries to display, by player name.
+        """
         self._window = window
         self._background = window.load_image(BACKGROUND_PATH)
-        self._rows = sorted(scores.items(), key=lambda row: row[1].score, reverse=True)[:MAX_ROWS]
+        self._rows = sorted(scores.items(), key=lambda row: row[1].score,
+                            reverse=True)[:MAX_ROWS]
         self._row_bg_image: pygame.Surface | None = None
         self._result_win = window.load_image(RESULT_WIN_PATH)
         self._result_lose = window.load_image(RESULT_LOSE_PATH)
         self._rank_imgs = [window.load_image(ASSET_DIR / f"rank_{i}.png")
-                    for i in range(1, MAX_ROWS + 1)]
+                           for i in range(1, MAX_ROWS + 1)]
         self._level_imgs = (
             [window.load_image(ASSET_DIR / "lvl_unknown.png")]
             + [window.load_image(ASSET_DIR / f"lvl_{i}.png")
@@ -44,6 +54,14 @@ class LeaderboardScreen:
         )
 
     def update(self, keys: list[Key]) -> None | Action:
+        """Handle the keys used to leave the screen.
+
+        Args:
+            keys: Keys pressed since the last update.
+
+        Returns:
+            The action to perform, or None to stay on the screen.
+        """
         for key in keys:
             if key is Key.QUIT:
                 return Action.QUIT
@@ -52,15 +70,18 @@ class LeaderboardScreen:
         return None
 
     def draw(self) -> None:
+        """Draw the background and the leaderboard rows."""
         self._draw_background()
         self._draw_rows()
 
     def _draw_background(self) -> None:
+        """Clear the window and draw the background image."""
         self._window.fill()
         if self._background is not None:
             self._window.blit_centered(self._background)
 
     def _draw_rows(self) -> None:
+        """Draw a row for each entry, or a message if there are none."""
         size = ROW_FONT_SIZE
         y = self._window.ratio_y(FIRST_ROW_Y)
         if not self._rows:
@@ -97,15 +118,26 @@ class LeaderboardScreen:
                 self._window.blit(level_img, img_x, img_y)
             badge = self._result_win if entry.won else self._result_lose
             if entry.level and badge is not None:
-                badge_x = (rect_x + RESULT_COL_X + (COL_W - badge.get_width()) // 2)
+                badge_x = (rect_x + RESULT_COL_X
+                           + (COL_W - badge.get_width()) // 2)
                 badge_y = rect_y + (rect_h - badge.get_height()) // 2
                 self._window.blit(badge, badge_x, badge_y)
             score_rect_x = rect_x + rect_w - padding - score_rect_w
             score_rect_y = rect_y + 2
-            self._window.text_centered_in_rect(f"{entry.score} pts", score_rect_x, score_rect_y + 2, score_rect_w, rect_h, size, YELLOW)
+            self._window.text_centered_in_rect(
+                f"{entry.score} pts", score_rect_x, score_rect_y + 2,
+                score_rect_w, rect_h, size, YELLOW)
             y += step
 
     def _get_row_bg_image(self, size: int) -> pygame.Surface:
+        """Return the row background, creating it on the first call.
+
+        Args:
+            size: Row font size, used to compute the row height.
+
+        Returns:
+            The background image shared by all rows.
+        """
         if self._row_bg_image is not None:
             return self._row_bg_image
         rect_h = int(size * 1.2)

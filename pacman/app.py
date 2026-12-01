@@ -1,3 +1,5 @@
+"""Application startup, main loop and screen navigation."""
+
 import sys
 import time
 from typing import Optional
@@ -20,14 +22,24 @@ USAGE = "usage: python3 pac-man.py <config.json>"
 
 
 class App:
+    """Run the main loop and switch between screens."""
 
-    def __init__(self, window: Window, config: Config, highscores: Highscores) -> None:
+    def __init__(self, window: Window, config: Config,
+                 highscores: Highscores) -> None:
+        """Initialize the application on the home screen.
+
+        Args:
+            window: Window used to display the screens.
+            config: Game configuration.
+            highscores: Highscores shown and updated by the screens.
+        """
         self._window = window
         self._config = config
         self._highscores = highscores
-        self._screen = HomeScreen(window)
+        self._screen: Screen = HomeScreen(window)
 
     def run(self) -> None:
+        """Run the main loop and save the highscores when quitting."""
         while True:
             start = time.monotonic()
 
@@ -47,14 +59,24 @@ class App:
                 time.sleep(spare)
 
     def _next_screen(self, action: Action) -> Screen:
+        """Create the screen matching an action.
+
+        Args:
+            action: Action returned by the current screen.
+
+        Returns:
+            The screen to display next.
+        """
         match action:
             case Action.PLAY:
                 return GameScreen(self._window, self._config)
             case Action.LEADERBOARD:
-                return LeaderboardScreen(self._window, self._highscores.scores)
+                return LeaderboardScreen(self._window,
+                                         self._highscores.scores)
             case Action.GAME_OVER:
                 if isinstance(self._screen, GameScreen):
-                    return EndScreen(self._window, self._screen._game, self._highscores)
+                    return EndScreen(self._window, self._screen._game,
+                                     self._highscores)
                 else:
                     return HomeScreen(self._window)
             case Action.INSTRUCTIONS:
@@ -64,6 +86,17 @@ class App:
 
 
 def load_files(config_path: str) -> tuple[Config, Highscores]:
+    """Load the configuration and the highscores it refers to.
+
+    Args:
+        config_path: Path to the configuration file.
+
+    Returns:
+        The configuration and the highscores.
+
+    Raises:
+        ConfigError: If the configuration file cannot be loaded.
+    """
     config = load_config(config_path)
     filename = Path(config.highscore_filename).name
     highscores = Highscores(HIGHSCORES_DIR / filename)
@@ -71,6 +104,14 @@ def load_files(config_path: str) -> tuple[Config, Highscores]:
 
 
 def main(argv: list[str]) -> int:
+    """Start the game and report errors on the standard error output.
+
+    Args:
+        argv: Command-line arguments, including the program name.
+
+    Returns:
+        The exit code: 0 on success, 1 on error.
+    """
     if len(argv) != 2:
         print(USAGE, file=sys.stderr)
         return 1

@@ -1,14 +1,34 @@
+"""Loading and validation of the game configuration."""
+
 import json
+from typing import Any
 
 MAX_LIVES = 99
 
+
 class ConfigError(Exception):
-    pass
+    """The configuration file cannot be read or parsed."""
 
 
 class Config:
+    """Validated game settings.
 
-    default: dict = {
+    Invalid values are replaced by their default, and a message is added
+    to config_file_errors for each of them.
+
+    Attributes:
+        default: Default value of each setting.
+        config_file_errors: Messages describing the invalid values.
+        highscore_filename: Name of the highscores JSON file.
+        lives: Number of lives at the start of the game.
+        points_per_pacgum: Points earned for each pacgum.
+        points_per_super_pacgum: Points earned for each super pacgum.
+        points_per_ghost: Points earned for each ghost eaten.
+        seed: Seed used to generate the first level.
+        level_max_time: Time limit of a level, in seconds.
+    """
+
+    default: dict[str, Any] = {
         "highscore_filename": "highscores.json",
         "lives": 3,
         "points_per_pacgum": 10,
@@ -22,10 +42,22 @@ class Config:
                  highscore_filename: str = default["highscore_filename"],
                  lives: int = default["lives"],
                  points_per_pacgum: int = default["points_per_pacgum"],
-                 points_per_super_pacgum: int = (default["points_per_super_pacgum"]),
+                 points_per_super_pacgum: int = (
+                     default["points_per_super_pacgum"]),
                  points_per_ghost: int = default["points_per_ghost"],
                  seed: int = default["seed"],
                  level_max_time: int = default["level_max_time"]) -> None:
+        """Validate and store the settings.
+
+        Args:
+            highscore_filename: Non-empty name ending with ".json".
+            lives: Number of lives, from 1 to MAX_LIVES.
+            points_per_pacgum: Points per pacgum, at least 1.
+            points_per_super_pacgum: Points per super pacgum, at least 1.
+            points_per_ghost: Points per ghost eaten, at least 1.
+            seed: Seed of the first level, at least 1.
+            level_max_time: Time limit in seconds, at least 10.
+        """
         self.config_file_errors: list[str] = []
 
         self._set_highscore_filename(highscore_filename)
@@ -37,6 +69,11 @@ class Config:
         self._set_level_max_time(level_max_time)
 
     def _set_highscore_filename(self, highscore_filename: str) -> None:
+        """Set the highscores filename, or its default if invalid.
+
+        Args:
+            highscore_filename: Value to validate.
+        """
         error_msg = "highscore_filename"
         if not isinstance(highscore_filename, str):
             error_msg += " must be a string"
@@ -52,6 +89,11 @@ class Config:
         self.config_file_errors.append(error_msg)
 
     def _set_lives(self, lives: int) -> None:
+        """Set the number of lives, or its default if invalid.
+
+        Args:
+            lives: Value to validate.
+        """
         error_msg = "lives"
         if not isinstance(lives, int) or isinstance(lives, bool):
             error_msg += " must be an int"
@@ -67,8 +109,14 @@ class Config:
         self.config_file_errors.append(error_msg)
 
     def _set_points_per_pacgum(self, points_per_pacgum: int) -> None:
+        """Set the points per pacgum, or their default if invalid.
+
+        Args:
+            points_per_pacgum: Value to validate.
+        """
         error_msg = "points_per_pacgum"
-        if not isinstance(points_per_pacgum, int) or isinstance(points_per_pacgum, bool):
+        if (not isinstance(points_per_pacgum, int)
+                or isinstance(points_per_pacgum, bool)):
             error_msg += " must be an int"
         elif points_per_pacgum < 1:
             error_msg += " must be > 0"
@@ -79,9 +127,16 @@ class Config:
         self.points_per_pacgum = self.default["points_per_pacgum"]
         self.config_file_errors.append(error_msg)
 
-    def _set_points_per_super_pacgum(self, points_per_super_pacgum: int) -> None:
+    def _set_points_per_super_pacgum(
+            self, points_per_super_pacgum: int) -> None:
+        """Set the points per super pacgum, or their default if invalid.
+
+        Args:
+            points_per_super_pacgum: Value to validate.
+        """
         error_msg = "points_per_super_pacgum"
-        if not isinstance(points_per_super_pacgum, int) or isinstance(points_per_super_pacgum, bool):
+        if (not isinstance(points_per_super_pacgum, int)
+                or isinstance(points_per_super_pacgum, bool)):
             error_msg += " must be an int"
         elif points_per_super_pacgum < 1:
             error_msg += " must be > 0"
@@ -95,8 +150,14 @@ class Config:
         self.config_file_errors.append(error_msg)
 
     def _set_points_per_ghost(self, points_per_ghost: int) -> None:
+        """Set the points per ghost, or their default if invalid.
+
+        Args:
+            points_per_ghost: Value to validate.
+        """
         error_msg = "points_per_ghost"
-        if not isinstance(points_per_ghost, int) or isinstance(points_per_ghost, bool):
+        if (not isinstance(points_per_ghost, int)
+                or isinstance(points_per_ghost, bool)):
             error_msg += " must be an int"
         elif points_per_ghost < 1:
             error_msg += " must be > 0"
@@ -108,6 +169,11 @@ class Config:
         self.config_file_errors.append(error_msg)
 
     def _set_seed(self, seed: int) -> None:
+        """Set the seed of the first level, or its default if invalid.
+
+        Args:
+            seed: Value to validate.
+        """
         error_msg = "seed"
         if not isinstance(seed, int) or isinstance(seed, bool):
             error_msg += " must be an int"
@@ -121,8 +187,14 @@ class Config:
         self.config_file_errors.append(error_msg)
 
     def _set_level_max_time(self, level_max_time: int) -> None:
+        """Set the time limit of a level, or its default if invalid.
+
+        Args:
+            level_max_time: Value to validate, in seconds.
+        """
         error_msg = "level_max_time"
-        if not isinstance(level_max_time, int) or isinstance(level_max_time, bool):
+        if (not isinstance(level_max_time, int)
+                or isinstance(level_max_time, bool)):
             error_msg += " must be an int"
         elif level_max_time < 10:
             error_msg += " must be >= 10"
@@ -135,12 +207,34 @@ class Config:
 
 
 def _strip_comments(text: str) -> str:
+    """Remove the lines starting with "#", ignoring leading whitespace.
+
+    Args:
+        text: Text to filter.
+
+    Returns:
+        The text without its comment lines.
+    """
     lines = [line for line in text.splitlines()
              if not line.lstrip().startswith("#")]
     return "\n".join(lines)
 
 
 def load_config(path: str) -> Config:
+    """Load a JSON configuration file that may contain comment lines.
+
+    A warning is printed for each unknown, missing or invalid setting.
+
+    Args:
+        path: Path to the configuration file.
+
+    Returns:
+        The validated configuration.
+
+    Raises:
+        ConfigError: If the file cannot be read, is not valid JSON or
+            does not contain a JSON object.
+    """
     try:
         with open(path) as f:
             text = f.read()

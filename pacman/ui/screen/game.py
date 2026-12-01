@@ -1,5 +1,10 @@
+"""Game screen, with the maze, statistics and pause menu."""
+
 import time
 import math
+from pathlib import Path
+from typing import cast
+
 import pygame
 
 from ...config import Config
@@ -51,10 +56,12 @@ ARROW_GAP = 2
 
 FIRST_BUTTON_Y = 0.45
 BUTTON_SPACING = 0.03
-PAUSE_BUTTONS: tuple[tuple[str, str, Action], ...] = (
-    (ASSET_DIR / "back_to_game.png", ASSET_DIR / "back_to_game_active.png", Action.PLAY),
-    (ASSET_DIR / "back_to_menu.png",ASSET_DIR / "back_to_menu_active.png", Action.HOME),
-    )
+PAUSE_BUTTONS: tuple[tuple[Path, Path, Action], ...] = (
+    (ASSET_DIR / "back_to_game.png", ASSET_DIR / "back_to_game_active.png",
+     Action.PLAY),
+    (ASSET_DIR / "back_to_menu.png", ASSET_DIR / "back_to_menu_active.png",
+     Action.HOME),
+)
 
 STATS_BUBBLE_PATH = ASSET_DIR / "stats_bubble.png"
 HEART_FULL_PATH = ASSET_DIR / "heart_full.png"
@@ -75,8 +82,15 @@ FOG_LEVEL = (3, 6, 9)
 
 
 class GameScreen:
+    """Screen handling the controls and display of a game."""
 
     def __init__(self, window: Window, config: Config) -> None:
+        """Start a game and load its images.
+
+        Args:
+            window: Window used to display the screen.
+            config: Game configuration.
+        """
         self._window = window
         self._game = Game(config)
         self._last_time = time.monotonic()
@@ -130,7 +144,8 @@ class GameScreen:
         self._heart_empty = window.load_image(HEART_EMPTY_PATH)
         self._digits = {
             char: window.load_image(ASSET_DIR / f"digit_{name}.png")
-            for char, name in [(str(d), str(d)) for d in range(10)] + [("/","slash")]
+            for char, name in ([(str(d), str(d)) for d in range(10)]
+                               + [("/", "slash")])
         }
         self._ready_img = window.load_image(READY_PATH)
         self._go_img = window.load_image(GO_PATH)
@@ -144,6 +159,7 @@ class GameScreen:
         }
 
     def _load_level(self) -> None:
+        """Prepare the layout and images of the current level."""
         self._level = self._game.level
         self._map = self._game.map
         self._compute_layout()
@@ -152,6 +168,7 @@ class GameScreen:
         self._build_images()
 
     def _compute_layout(self) -> None:
+        """Compute the cell size, wall thickness and position of the maze."""
         window = self._window
         self._cell = CELL_SIZE
         self._thick = WALL_THICKNESS
@@ -163,6 +180,11 @@ class GameScreen:
         self._origin_y = top + (free_h - map_h) // 2
 
     def _build_walls(self) -> list[tuple[pygame.Surface, int, int]]:
+        """List the wall images, followed by the closed cell blocks.
+
+        Returns:
+            The images with their top-left x and y positions, in pixels.
+        """
         size = self._cell
         half = self._thick // 2
         h_wall, v_wall = self._wall_h_img, self._wall_v_img
@@ -189,6 +211,7 @@ class GameScreen:
         return walls + blocks
 
     def _build_images(self) -> None:
+        """Create the pacgum and super pacgum images."""
         cell = self._cell
         self._pacgum_size = max(cell // 6, 2)
         self._super_size = max(cell // 3, 4)
@@ -197,14 +220,31 @@ class GameScreen:
         self._super_img = new(self._super_size, self._super_size, YELLOW)
 
     def cell_to_pixel(self, x: int, y: int) -> tuple[int, int]:
+        """Convert a cell position to window coordinates.
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+
+        Returns:
+            The (x, y) position of its top-left corner, in pixels.
+        """
         return (self._origin_x + x * self._cell,
                 self._origin_y + y * self._cell)
 
-    def update(self, keys: list[Key]) -> Action | None: 
+    def update(self, keys: list[Key]) -> Action | None:
+        """Handle the pressed keys and advance the game.
+
+        Args:
+            keys: Keys pressed since the last update.
+
+        Returns:
+            The action to perform, or None to stay on the screen.
+        """
         for key in keys:
             if key is Key.QUIT:
                 return Action.QUIT
-            if key is Key.ESCAPE:   
+            if key is Key.ESCAPE:
                 self._game.switch_pause()
                 continue
             if key in KEY_DIRECTIONS:
@@ -230,9 +270,9 @@ class GameScreen:
                     self._game.disable_cheat()
                 else:
                     self._game.cheat = True
-            elif (key in self._cheat_keys and self._game.cheat and self._game.status is Status.PLAYING):
+            elif (key in self._cheat_keys and self._game.cheat
+                  and self._game.status is Status.PLAYING):
                 self._cheat_keys[key]()
-            
 
         now = time.monotonic()
         dt = min(now - self._last_time, MAX_DT)
@@ -248,6 +288,7 @@ class GameScreen:
         return None
 
     def draw(self) -> None:
+        """Draw the game, its statistics and any active overlays."""
         self._window.fill(BLACK)
         if self._floor_img is not None:
             for x, y in self._floors:
@@ -272,14 +313,18 @@ class GameScreen:
             self._draw_buttons()
 
     def _draw_pacgums(self) -> None:
+        """Draw the remaining pacgums and super pacgums."""
         for y, row in enumerate(self._map.cells):
             for x, cell in enumerate(row):
                 if cell.pacgum:
-                    self._draw_centered(self._pacgum_img, self._pacgum_size, x, y)
+                    self._draw_centered(self._pacgum_img,
+                                        self._pacgum_size, x, y)
                 elif cell.super_pacgum:
-                    self._draw_centered(self._super_img, self._super_size, x, y)
+                    self._draw_centered(self._super_img,
+                                        self._super_size, x, y)
 
     def _draw_ghosts(self) -> None:
+        """Draw the active ghosts according to their state and direction."""
         frame = int(self._anim_time / GHOST_FRAME_TIME) % GHOST_FRAMES
         frightened_img = self._frightened_image(frame)
         for ghost in self._game.ghosts:
@@ -296,13 +341,27 @@ class GameScreen:
                 gx, gy = ghost.position
                 self._blit_center(image, *self._cell_center(gx, gy))
 
-    def _draw_centered(self, image: pygame.Surface, size: int,x: float, y: float) -> None:
+    def _draw_centered(self, image: pygame.Surface, size: int,
+                       x: float, y: float) -> None:
+        """Draw a square image in the center of a cell.
+
+        Args:
+            image: Image to draw.
+            size: Side length of the image, in pixels.
+            x: Horizontal position of the cell, in cells.
+            y: Vertical position of the cell, in cells.
+        """
         offset = (self._cell - size) // 2
         px = self._origin_x + x * self._cell + offset
         py = self._origin_y + y * self._cell + offset
         self._window.blit(image, int(px), int(py))
 
     def _build_floors(self) -> list[tuple[int, int]]:
+        """List the positions of the floor images.
+
+        Returns:
+            The top-left (x, y) position of each open cell, in pixels.
+        """
         floors: list[tuple[int, int]] = []
         for y, row in enumerate(self._map.cells):
             for x, cell in enumerate(row):
@@ -311,6 +370,7 @@ class GameScreen:
         return floors
 
     def _draw_pacman(self) -> None:
+        """Draw Pac-Man and an arrow showing the requested direction."""
         pacman = self._game.pacman
         facing = pacman.direction or pacman.last_direction
         cx, cy = self._cell_center(*pacman.position)
@@ -332,16 +392,36 @@ class GameScreen:
         reach_y = (sprite.get_height() if sprite else 0) // 2
         dist_x = reach_x + arrow.get_width() // 2 + ARROW_GAP
         dist_y = reach_y + arrow.get_height() // 2 + ARROW_GAP
-        self._blit_center(arrow, cx + wanted.dx * dist_x, cy + wanted.dy * dist_y)
+        self._blit_center(arrow, cx + wanted.dx * dist_x,
+                          cy + wanted.dy * dist_y)
 
     def _cell_center(self, x: float, y: float) -> tuple[float, float]:
+        """Convert a maze position to the window coordinates of its center.
+
+        Args:
+            x: Horizontal position, in cells.
+            y: Vertical position, in cells.
+
+        Returns:
+            The (x, y) position of the center, in pixels.
+        """
         return (self._origin_x + (x + 0.5) * self._cell,
                 self._origin_y + (y + 0.5) * self._cell)
 
-    def _blit_center(self, image: pygame.Surface, cx: float, cy: float) -> None:
-        self._window.blit(image, int(cx - image.get_width() / 2), int(cy - image.get_height() / 2))
+    def _blit_center(self, image: pygame.Surface,
+                     cx: float, cy: float) -> None:
+        """Draw an image centered on a point.
+
+        Args:
+            image: Image to draw.
+            cx: Horizontal position of the center, in pixels.
+            cy: Vertical position of the center, in pixels.
+        """
+        self._window.blit(image, int(cx - image.get_width() / 2),
+                          int(cy - image.get_height() / 2))
 
     def _draw_buttons(self) -> None:
+        """Draw the pause menu buttons, highlighting the selected one."""
         y = self._window.ratio_y(FIRST_BUTTON_Y)
         spacing = self._window.ratio_y(BUTTON_SPACING)
         for index, button in enumerate(self._buttons):
@@ -352,28 +432,47 @@ class GameScreen:
             y += button.height + spacing
 
     def _move(self, step: int) -> None:
+        """Move the selection, wrapping around the pause menu.
+
+        Args:
+            step: Number of buttons to move by; negative values move up.
+        """
         self._selected = (self._selected + step) % len(self._buttons)
 
-    def _frightened_image(self, frame: int) -> pygame.Surface:
+    def _frightened_image(self, frame: int) -> pygame.Surface | None:
+        """Return the frightened ghost image, blinking near the end.
+
+        Args:
+            frame: Index of the animation frame.
+
+        Returns:
+            The image, or None if it could not be loaded.
+        """
         time_left = self._game.frightened_time
         color = "blue"
         if time_left <= BLINK_START and int(time_left / BLINK_PERIOD) % 2 == 0:
             color = "white"
         return self._frightened_imgs[color][frame]
 
-    def _draw_cheat(self):
-        bubble = self._cheat_bubble
+    def _draw_cheat(self) -> None:
+        """Draw the cheat bubble to the left of the maze."""
+        bubble = cast(pygame.Surface, self._cheat_bubble)
         x = (self._origin_x - bubble.get_width()) // 2
         map_h = self._map.height * self._cell
         y = self._origin_y + (map_h - bubble.get_height()) // 2
         self._window.blit(bubble, max(x, 0), y)
 
     def _draw_stats(self) -> None:
+        """Draw the score, lives, level and time to the right of the maze.
+
+        The remaining time blinks during the last ten seconds.
+        """
         bubble = self._stats_bubble
         if bubble is None:
             return
         map_right = self._origin_x + self._map.width * self._cell
-        x = map_right + (self._window.width - map_right - bubble.get_width()) // 2
+        x = map_right + (self._window.width - map_right
+                         - bubble.get_width()) // 2
         map_h = self._map.height * self._cell
         y = self._origin_y + (map_h - bubble.get_height()) // 2
         self._window.blit(bubble, x, y)
@@ -381,23 +480,41 @@ class GameScreen:
         game = self._game
         self._draw_number(str(game.score), x + SCORE_POS[0], y + SCORE_POS[1])
         self._draw_hearts(x + LIVES_POS[0], y + LIVES_POS[1])
-        self._draw_number(f"{game.level}/{LEVEL_COUNT}", x + LEVEL_POS[0], y + LEVEL_POS[1])
+        self._draw_number(f"{game.level}/{LEVEL_COUNT}",
+                          x + LEVEL_POS[0], y + LEVEL_POS[1])
         time_left = math.ceil(game.time_left)
         if time_left > 10 or int(game.time_left * 2) % 2 == 0:
-            self._draw_number(str(time_left), x + TIME_POS[0], y + TIME_POS[1])
+            self._draw_number(str(time_left),
+                              x + TIME_POS[0], y + TIME_POS[1])
 
     def _draw_number(self, text: str, center_x: int, top: int) -> None:
-        images = [self._digits.get(char) for char in text]
-        if any(image is None for image in images):
+        """Draw centered text using the digit images.
+
+        Nothing is drawn if an image is missing.
+
+        Args:
+            text: Text made of digits and slashes.
+            center_x: Horizontal center of the text, in pixels.
+            top: Top position of the text, in pixels.
+        """
+        images = [image for char in text
+                  if (image := self._digits.get(char)) is not None]
+        if len(images) != len(text):
             return
-        total = (sum(image.get_width() for image in images) + DIGIT_GAP * (len(images) - 1))
+        total = (sum(image.get_width() for image in images)
+                 + DIGIT_GAP * (len(images) - 1))
         x = center_x - total // 2
         for image in images:
             self._window.blit(image, x, top)
             x += image.get_width() + DIGIT_GAP
 
-
     def _draw_hearts(self, center_x: int, top: int) -> None:
+        """Draw the lives as hearts, or as a count if there are too many.
+
+        Args:
+            center_x: Horizontal center of the hearts, in pixels.
+            top: Top position of the hearts, in pixels.
+        """
         full, empty = self._heart_full, self._heart_empty
         if full is None or empty is None:
             return
@@ -412,9 +529,22 @@ class GameScreen:
             hx = center_x - row_w // 2 + index * (w + HEART_GAP)
             self._window.blit(full if index < lives else empty, hx, top)
 
-    def _draw_lives_count(self, heart: pygame.Surface, lives: int, center_x: int, top: int) -> None:
-        images = [self._digits.get(char) for char in str(lives)]
-        if any(image is None for image in images):
+    def _draw_lives_count(self, heart: pygame.Surface, lives: int,
+                          center_x: int, top: int) -> None:
+        """Draw the number of lives followed by a heart.
+
+        Nothing is drawn if a digit image is missing.
+
+        Args:
+            heart: Heart image.
+            lives: Number of lives.
+            center_x: Horizontal center of the group, in pixels.
+            top: Top position of the heart, in pixels.
+        """
+        text = str(lives)
+        images = [image for char in text
+                  if (image := self._digits.get(char)) is not None]
+        if len(images) != len(text):
             return
         digits_w = (sum(image.get_width() for image in images)
                     + DIGIT_GAP * (len(images) - 1))
@@ -427,6 +557,7 @@ class GameScreen:
         self._window.blit(heart, x - DIGIT_GAP + HEART_GAP, top)
 
     def _draw_countdown(self) -> None:
+        """Draw the current countdown image, or the final "go" image."""
         game = self._game
         if game.countdown > 3.0:
             image = self._ready_img
@@ -440,10 +571,12 @@ class GameScreen:
             return
         if game.countdown > 0.0:
             self._window.blit(self._pause_overlay, 0, 0)
-        cx, cy = self._cell_center(self._map.width / 2 - 0.5, self._map.height / 2 - 0.5)
+        cx, cy = self._cell_center(self._map.width / 2 - 0.5,
+                                   self._map.height / 2 - 0.5)
         self._blit_center(image, cx, cy)
 
     def _draw_fog(self) -> None:
+        """Draw fog around Pac-Man once the countdown is over."""
         if self._game.countdown > 0.0:
             return
         half = self._thick // 2

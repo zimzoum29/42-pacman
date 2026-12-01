@@ -19,6 +19,11 @@
         "level": 2,
         "won": false
     },
+    "MEOWWWWW": {
+        "score": 2310,
+        "level": 5,
+        "won": false
+    },
     "sdadas": {
         "score": 2230,
         "level": 1,
@@ -41,11 +46,6 @@
     },
     "dkkdf": {
         "score": 1890,
-        "level": 1,
-        "won": false
-    },
-    "          ": {
-        "score": 280,
         "level": 1,
         "won": false
     }

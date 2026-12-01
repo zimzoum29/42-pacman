@@ -1,4 +1,7 @@
+"""Home screen with the main menu."""
+
 import time
+from pathlib import Path
 
 from ..window import Key, Window
 from ..button import Action, Button
@@ -20,7 +23,7 @@ GHOST_FRAME_TIME = 0.15
 GHOST_FRAMES = 2
 MAX_DT = 0.1
 
-BUTTONS: tuple[tuple[str, str, Action], ...] = (
+BUTTONS: tuple[tuple[Path, Path, Action], ...] = (
     (ASSET_DIR / "play.png", ASSET_DIR / "play_active.png", Action.PLAY),
     (ASSET_DIR / "instructions.png", ASSET_DIR / "instructions_active.png",
      Action.INSTRUCTIONS),
@@ -31,8 +34,14 @@ BUTTONS: tuple[tuple[str, str, Action], ...] = (
 
 
 class HomeScreen:
+    """Main menu with animated sprites."""
 
-    def __init__(self, window: Window):
+    def __init__(self, window: Window) -> None:
+        """Load the images and initialize the menu and animations.
+
+        Args:
+            window: Window used to display the screen.
+        """
         self._window = window
         self._selected = 0
         self._background = window.load_image(BACKGROUND_PATH)
@@ -47,7 +56,7 @@ class HomeScreen:
         ]
         self._ghost_phase = 0
         self._ghost_timer = 0.0
-        self._pacman_x =  -window.width * GHOST_GAP
+        self._pacman_x = -window.width * GHOST_GAP
         self._ghost_x = 0.0
         self._pacman_y = window.ratio_y(PACMAN_Y)
         self._ghost_y = window.ratio_y(GHOST_Y)
@@ -60,7 +69,15 @@ class HomeScreen:
         self._pacman_timer = 0.0
         self._last_time = time.monotonic()
 
-    def update(self, keys: list[Key]):
+    def update(self, keys: list[Key]) -> Action | None:
+        """Update the animations and handle menu navigation.
+
+        Args:
+            keys: Keys pressed since the last update.
+
+        Returns:
+            The action to perform, or None to stay on the screen.
+        """
         now = time.monotonic()
         dt = min(now - self._last_time, MAX_DT)
         self._last_time = now
@@ -76,27 +93,36 @@ class HomeScreen:
                 return self._buttons[self._selected].action
         return None
 
-    def draw(self):
+    def draw(self) -> None:
+        """Draw the background, sprites, title and buttons."""
         self._draw_background()
         self._draw_sprites()
         self._draw_title()
         self._draw_buttons()
 
-    def _move(self, step: int):
+    def _move(self, step: int) -> None:
+        """Move the selection, wrapping around the menu.
+
+        Args:
+            step: Number of buttons to move by; negative values move up.
+        """
         self._selected = (self._selected + step) % len(self._buttons)
 
-    def _draw_background(self):
+    def _draw_background(self) -> None:
+        """Clear the window and draw the background image."""
         self._window.fill()
         if self._background is not None:
             self._window.blit_centered(self._background)
 
-    def _draw_title(self):
+    def _draw_title(self) -> None:
+        """Draw the game logo."""
         if self._title is not None:
             self._window.blit_centered_x(
                 self._title, self._window.ratio_y(TITLE_Y)
             )
 
-    def _draw_buttons(self):
+    def _draw_buttons(self) -> None:
+        """Draw the menu buttons, highlighting the selected one."""
         y = self._window.ratio_y(FIRST_BUTTON_Y)
         spacing = self._window.ratio_y(BUTTON_SPACING)
         for index, button in enumerate(self._buttons):
@@ -106,7 +132,12 @@ class HomeScreen:
                 self._window.blit(plate, x, y)
             y += button.height + spacing
 
-    def _move_sprites(self, delta: float):
+    def _move_sprites(self, delta: float) -> None:
+        """Move the sprites across the window and animate them.
+
+        Args:
+            delta: Elapsed time in seconds.
+        """
         step = SPRITE_SPEED * delta
         self._pacman_x += step
         self._ghost_x += step
@@ -125,7 +156,8 @@ class HomeScreen:
             self._ghost_timer -= GHOST_FRAME_TIME
             self._ghost_phase = (self._ghost_phase + 1) % GHOST_FRAMES
 
-    def _draw_sprites(self):
+    def _draw_sprites(self) -> None:
+        """Draw the current Pac-Man and ghost animation frames."""
         frame = self._pacman_frames[
             self._pacman_order[self._pacman_phase]
         ]
