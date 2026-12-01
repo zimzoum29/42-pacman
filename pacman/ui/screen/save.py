@@ -36,7 +36,7 @@ class EndScreen:
                 return Action.QUIT
             if key is Key.ESCAPE:
                 return Action.HOME
-            if key is Key.ENTER and self._input_name.current_text:
+            if key is Key.ENTER and self._input_name.current_text.strip():
                 self._highscores.update(self._input_name.current_text, self._game.score, self._game.level, self._won)
                 return Action.HOME
             self._input_name.update(key)
