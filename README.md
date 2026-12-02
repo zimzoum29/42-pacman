@@ -71,6 +71,7 @@ make install    # creates the virtual environment and installs the dependencies
 make run        # runs: uv run python3 pac-man.py config.json
 ```
 
+Without `make`:
 
 ```bash
 uv sync
