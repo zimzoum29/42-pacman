@@ -42,7 +42,7 @@ class EndScreen:
         self._background = window.load_image(SAVE_BG_PATH)
         self._input_name = TextBar(
             window, NAME_BOX_W, NAME_BOX_H, NAME_BOX_X, NAME_BOX_Y, MAX_LEN,
-            "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ", draw_frame=False)
+            "QWERTYUIOPASDFGHJKLZXCVBNM0123456789 ")
         self._digits = {
             str(d): window.load_image(ASSET_DIR / f"digit_{d}.png")
             for d in range(10)
@@ -110,7 +110,6 @@ class TextBar:
         x: Left position in pixels.
         y: Top position in pixels.
         current_text: Text entered by the player.
-        text_len: Length initialized to 0, currently unused.
     """
 
     def __init__(self,
@@ -120,8 +119,7 @@ class TextBar:
                  x: int,
                  y: int,
                  max_characters: int,
-                 authorized_characters: str,
-                 draw_frame: bool = True) -> None:
+                 authorized_characters: str) -> None:
         """Initialize an empty text input.
 
         Args:
@@ -132,7 +130,6 @@ class TextBar:
             y: Top position in pixels.
             max_characters: Maximum length of the text.
             authorized_characters: Accepted characters, in uppercase.
-            draw_frame: Whether to draw the background and outline.
         """
         self._window = window
         self.w = w
@@ -141,10 +138,8 @@ class TextBar:
         self.y = y
         self._max_characters = max_characters
         self._authorized_characters = authorized_characters
-        self._draw_frame = draw_frame
 
         self.current_text = ""
-        self.text_len = 0
 
     def update(self, key: Key) -> None:
         """Delete the last character or add an authorized one in uppercase.
@@ -160,19 +155,6 @@ class TextBar:
             self.current_text += key.char.upper()
 
     def draw(self) -> None:
-        """Draw the text and, if enabled, its frame."""
-        if self._draw_frame:
-            self._draw_bar()
-        self._draw_text()
-
-    def _draw_bar(self) -> None:
-        """Draw the background and outline of the input."""
-        self._window.draw_rounded_rect(self.x, self.y, self.w, self.h,
-                                       20, BLACK)
-        self._window.draw_rounded_rect_outline(self.x, self.y, self.w,
-                                               self.h, 20, WHITE)
-
-    def _draw_text(self) -> None:
         """Draw the current text in the center of the input."""
         self._window.text_centered_in_rect(
             self.current_text, self.x, self.y, self.w, self.h,

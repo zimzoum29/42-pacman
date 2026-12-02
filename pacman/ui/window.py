@@ -67,7 +67,6 @@ class _KeyBase(IntEnum):
 
 
 if TYPE_CHECKING:
-    # Key is built at runtime, so mypy needs the members used by the game.
     class Key(_KeyBase):
         """Keyboard keys and window events known by the game."""
 
@@ -411,72 +410,6 @@ class Window:
                 self.pixel_put(tr_cx + dx, tr_cy - dy, color, surface)
                 self.pixel_put(bl_cx - dx, bl_cy + dy, color, surface)
                 self.pixel_put(br_cx + dx, br_cy + dy, color, surface)
-
-    def draw_rounded_rect_outline(
-        self,
-        x: int,
-        y: int,
-        w: int,
-        h: int,
-        radius: int,
-        color: Color,
-        thickness: int = 1,
-        surface: pygame.Surface | None = None,
-    ) -> None:
-        """Draw the outline of a rectangle with rounded corners.
-
-        Args:
-            x: Left position in pixels.
-            y: Top position in pixels.
-            w: Width in pixels.
-            h: Height in pixels.
-            radius: Corner radius in pixels, limited to half of each side.
-            color: Outline color.
-            thickness: Outline thickness in pixels.
-            surface: Target surface, or None for the window.
-        """
-        if w <= 0 or h <= 0 or thickness <= 0:
-            return
-
-        r = max(0, min(radius, w // 2, h // 2))
-
-        self.draw_rect(x + r, y, w - 2 * r, thickness, color, surface)
-        self.draw_rect(x + r, y + h - thickness, w - 2 * r, thickness,
-                       color, surface)
-        self.draw_rect(x, y + r, thickness, h - 2 * r, color, surface)
-        self.draw_rect(x + w - thickness, y + r, thickness, h - 2 * r,
-                       color, surface)
-
-        if r == 0:
-            return
-
-        tl_cx, tl_cy = x + r, y + r
-        tr_cx, tr_cy = x + w - r - 1, y + r
-        bl_cx, bl_cy = x + r, y + h - r - 1
-        br_cx, br_cy = x + w - r - 1, y + h - r - 1
-
-        for curr_r in range(r, r - thickness, -1):
-            if curr_r < 0:
-                break
-            cx_off = 0
-            cy_off = curr_r
-            d = 1 - curr_r
-            while cx_off <= cy_off:
-                self.pixel_put(tl_cx - cx_off, tl_cy - cy_off, color, surface)
-                self.pixel_put(tl_cx - cy_off, tl_cy - cx_off, color, surface)
-                self.pixel_put(tr_cx + cx_off, tr_cy - cy_off, color, surface)
-                self.pixel_put(tr_cx + cy_off, tr_cy - cx_off, color, surface)
-                self.pixel_put(bl_cx - cx_off, bl_cy + cy_off, color, surface)
-                self.pixel_put(bl_cx - cy_off, bl_cy + cx_off, color, surface)
-                self.pixel_put(br_cx + cx_off, br_cy + cy_off, color, surface)
-                self.pixel_put(br_cx + cy_off, br_cy + cx_off, color, surface)
-
-                cx_off += 1
-                if d < 0:
-                    d += 2 * cx_off + 1
-                else:
-                    cy_off -= 1
-                    d += 2 * (cx_off - cy_off) + 1
 
     def text_at(self, text: str, x: int, y: int, size: int,
                 color: Color) -> None:
