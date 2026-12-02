@@ -32,7 +32,7 @@ the tables for a few seconds: the ghosts become edible and run away.
 
 ### Play the packaged build (itch.io)
 
-The game is published as a free, unlisted build on itch.io: **<SECRET_URL>**
+The game is published as a free, unlisted build on itch.io: **<https://zimzoum29.itch.io/42-pacman>**
 
 1. Download the archive for your system (`pacman-darwin.zip` for macOS,
    `pacman-linux.zip` for Linux) and unzip it.
@@ -350,7 +350,7 @@ against the subject and fixed the problems one at a time.
 
 Everything is documented in the [`project_management/`](project_management/) folder:
 
-- [`project_management/README.md`](project_management/README.md): team organisation, task split, key decisions and risks;
+- [`project_management/organisation.md`](project_management/organisation.md): team organisation, task split, key decisions and risks;
 - [`project_management/timeline.md`](project_management/timeline.md): Gantt chart, weekly activity, and progress against the subject;
 - [`project_management/test.md`](project_management/test.md): acceptance test plan, bugs found and fixed, and blocking points.
 
