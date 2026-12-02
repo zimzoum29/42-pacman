@@ -32,7 +32,7 @@ the tables for a few seconds: the ghosts become edible and run away.
 
 ### Play the packaged build (itch.io)
 
-The game is published as a free, unlisted build on itch.io: **<https://zimzoum29.itch.io/42-pacman>**
+The game is published as a free, unlisted build on itch.io: **<https://zimzoum29.itch.io/42-pacman?secret=PoIckXpXZ6xNqydJWJ3ktN6C5M>**
 
 1. Download the archive for your system (`pacman-darwin.zip` for macOS,
    `pacman-linux.zip` for Linux) and unzip it.
