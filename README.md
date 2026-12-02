@@ -30,7 +30,34 @@ the tables for a few seconds: the ghosts become edible and run away.
 
 ## Instructions
 
-### Requirements
+### Play the packaged build (itch.io)
+
+The game is published as a free, unlisted build on itch.io: **<SECRET_URL>**
+
+1. Download the archive for your system (`pacman-darwin.zip` for macOS,
+   `pacman-linux.zip` for Linux) and unzip it.
+2. Run `pacman` (double-click, or `./pacman` in a terminal). No Python installation
+   is needed.
+3. macOS only: the app is not signed, so the first launch must be done with
+   right-click → **Open** → **Open**, or with
+   `xattr -dr com.apple.quarantine pacman` in a terminal.
+
+The archive contains:
+
+| File | Role |
+|---|---|
+| `pacman` | The game |
+| `config.json` | Configuration of the packaged game, which can be edited (see [Configuration](#configuration)) |
+| `README.md` | These instructions |
+
+When it is launched without an argument, the packaged game reads the `config.json`
+placed next to it; another file can be passed with `./pacman my_config.json`.
+Highscores are saved in a `highscores/` folder created next to the executable.
+
+The archive is built with [PyInstaller](https://pyinstaller.org/) by `make package`,
+which creates `dist/pacman-<os>.zip` for the current system.
+
+### Running from the sources
 
 - Python **3.10 or later**
 - [uv](https://docs.astral.sh/uv/)
@@ -49,7 +76,8 @@ uv sync
 uv run python3 pac-man.py config.json
 ```
 
-The program takes **exactly one argument**: the path to a JSON configuration file.
+The program takes **exactly one argument**: the path to a JSON configuration file
+(only the packaged build may be started without one, see above).
 Any problem (wrong number of arguments, missing or unreadable file, invalid JSON) is
 reported with a clear error message, never with a Python traceback.
 
@@ -60,10 +88,11 @@ reported with a clear error message, never with a Python traceback.
 | `make install` | Install the project dependencies with uv |
 | `make run` | Launch the game with `config.json` |
 | `make debug` | Launch the game under `pdb` |
-| `make clean` | Remove caches (`__pycache__`, `.mypy_cache`, …) |
+| `make clean` | Remove caches and build outputs (`__pycache__`, `.mypy_cache`, `build/`, `dist/`) |
 | `make fclean` | `clean`, plus remove the virtual environment |
 | `make lint` | `flake8` and `mypy` with the flags required by the subject |
 | `make lint-strict` | `flake8` and `mypy --strict` |
+| `make package` | Build the standalone game with PyInstaller and zip it in `dist/` |
 
 ### Controls
 
@@ -71,7 +100,7 @@ reported with a clear error message, never with a Python traceback.
 |---|---|
 | Arrow keys | Move Pac-Man / navigate the menus |
 | Enter | Confirm |
-| Escape | Pause / resume, or go back from a menu |
+| Escape | Pause / resume in game, go back from a menu, or quit from the main menu |
 | C | Toggle cheat mode (in game) |
 | 1 to 5 | Cheats, when cheat mode is on |
 
@@ -258,7 +287,7 @@ pacman/
 ├── app.py                 App: main loop and navigation between screens
 ├── config.py              Config, load_config(): parsing and validation
 ├── highscores.py          Highscores, Entry: leaderboard file
-├── path.py                Project paths (assets, highscores)
+├── path.py                Project paths (assets, highscores, packaged config)
 ├── game/                  Game logic: never imports pygame
 │   ├── maze.py            Map, Cell, Direction, MazeError
 │   ├── entities.py        Entity, Pacman, Ghost (Blinky, Pinky, Inky, Clyde)
@@ -321,9 +350,9 @@ against the subject and fixed the problems one at a time.
 
 Everything is documented in the [`project_management/`](project_management/) folder:
 
-- [`README.md`](README.md): team organisation, task split, key decisions and risks;
+- [`project_management/README.md`](project_management/README.md): team organisation, task split, key decisions and risks;
 - [`project_management/timeline.md`](project_management/timeline.md): Gantt chart, weekly activity, and progress against the subject;
-- [`project_management/testing.md`](project_management/testing.md): acceptance test plan, bugs found and fixed, and blocking points.
+- [`project_management/test.md`](project_management/test.md): acceptance test plan, bugs found and fixed, and blocking points.
 
 ## Resources
 
@@ -336,6 +365,8 @@ Everything is documented in the [`project_management/`](project_management/) fol
 - [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/),
   [flake8](https://flake8.pycqa.org/), [mypy](https://mypy.readthedocs.io/)
 - The `mazegenerator` package documentation (bundled in the wheel)
+- [PyInstaller documentation](https://pyinstaller.org/en/stable/) and the
+  [itch.io creator docs](https://itch.io/docs/creators/), for the packaging and the release
 
 **About Pac-Man**
 

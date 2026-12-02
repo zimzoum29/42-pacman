@@ -6,8 +6,8 @@ from typing import Optional
 from pathlib import Path
 from .config import Config, ConfigError, load_config
 from .highscores import Highscores
-from .path import HIGHSCORES_DIR
 from .path import DEFAULT_CONFIG, HIGHSCORES_DIR
+from .ui.screen.base import Action, Screen
 from .ui.screen.game import GameScreen
 from .ui.screen.home import HomeScreen
 from .ui.screen.instructions import InstructionsScreen
