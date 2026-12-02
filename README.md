@@ -59,17 +59,18 @@ which creates `dist/pacman-<os>.zip` for the current system.
 
 ### Running from the sources
 
+Requirements:
+
 - Python **3.10 or later**
 - [uv](https://docs.astral.sh/uv/)
 
-### Installation and execution
+Installation and execution:
 
 ```bash
 make install    # creates the virtual environment and installs the dependencies
 make run        # runs: uv run python3 pac-man.py config.json
 ```
 
-Without `make`:
 
 ```bash
 uv sync
@@ -387,7 +388,11 @@ We used Claude (Anthropic) as an assistant during the project:
 - **Code review and debugging:** audits of the code against the subject, which found
   bugs such as the crash on non-ASCII keys, the wrong `except` order and the timer
   ignoring immortality. It also helped diagnose performance problems on macOS.
-- **Assets:** created the foundation for most of the game's assets before refining them to speed up the design process.
+- **Some code suggestions**, which we read, adapted and integrated ourselves.
+- **Assets:** generated first versions of most of the game's assets, which we then
+  reworked and refined to speed up the design process.
+- **Documentation:** first drafts of this README and of the project management files,
+  built from our Git history, then reviewed by us.
 
-The game design, the architecture, the assets and the final code are our own. Every
-suggestion was reviewed and tested before being committed.
+The game design, the architecture and the final code are our own. Every suggestion was
+reviewed and tested before being committed.

@@ -5,7 +5,7 @@ Every figure comes from the Git history of the repository (15 Sep → 2 Dec 2026
 
 | Document | Content |
 |---|---|
-| [organization.md](organization.md) | Team, method, task split, key decisions, risks |
+| [organisation.md](organisation.md) | Team, method, task split, key decisions, risks |
 | [timeline.md](timeline.md) | Gantt chart of the features, weekly activity, progress against the subject |
 | [test.md](test.md) | Acceptance test plan, bugs found and fixed, blocking points |
 
